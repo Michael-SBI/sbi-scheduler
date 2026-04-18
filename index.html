@@ -270,7 +270,7 @@
 
     .week-grid-header {
       display: grid;
-      grid-template-columns: 140px repeat(5, 1fr);
+      grid-template-columns: 140px repeat(6, 1fr);
       border-bottom: 2px solid var(--border-color);
       background: #f8fafc;
       position: sticky;
@@ -312,7 +312,7 @@
 
     .week-row {
       display: grid;
-      grid-template-columns: 140px repeat(5, 1fr);
+      grid-template-columns: 140px repeat(6, 1fr);
       border-bottom: 1px solid var(--border-color);
     }
 
@@ -617,7 +617,7 @@
 
     .month-grid-header {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       background: #f8fafc;
       border-bottom: 2px solid var(--border-color);
     }
@@ -636,7 +636,7 @@
 
     .month-grid-body {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
     }
 
     .month-cell {
@@ -699,7 +699,7 @@
 
     .summary-grid-header {
       display: grid;
-      grid-template-columns: 140px repeat(5, 1fr);
+      grid-template-columns: 140px repeat(6, 1fr);
       border-bottom: 2px solid var(--border-color);
       background: #f8fafc;
       position: sticky;
@@ -746,7 +746,7 @@
 
     .summary-row {
       display: grid;
-      grid-template-columns: 140px repeat(5, 1fr);
+      grid-template-columns: 140px repeat(6, 1fr);
       border-bottom: 1px solid var(--border-color);
     }
 
@@ -1681,7 +1681,7 @@
               <span class="holiday-name">Good Friday</span>
             </div>
           </div>
-        <div class="week-grid-time-labels" id="weekTimeLabels" style="display: grid; grid-template-columns: 140px repeat(5, 1fr);"><div style="background: #f8fafc; border-right: 1px solid var(--border-color);"></div>
+        <div class="week-grid-time-labels" id="weekTimeLabels" style="display: grid; grid-template-columns: 140px repeat(6, 1fr);"><div style="background: #f8fafc; border-right: 1px solid var(--border-color);"></div>
               <div class="week-time-labels">
                 <span>6am</span><span>8am</span><span>10am</span><span>12pm</span><span>2pm</span>
               </div>
@@ -1961,8 +1961,8 @@
     let TEAM = [
       {id: "cooper", name: "Cooper", apprentice: false, tafeDay: null, weeklyCapacity: 50},
       {id: "david", name: "David", apprentice: false, tafeDay: null, weeklyCapacity: 50},
-      {id: "erik", name: "Erik", apprentice: true, tafeDay: 1, weeklyCapacity: 42},
-      {id: "jackson", name: "Jackson", apprentice: true, tafeDay: 0, weeklyCapacity: 42},
+      {id: "erik", name: "Erik", apprentice: true, tafeDay: 0, weeklyCapacity: 42},
+      {id: "jackson", name: "Jackson", apprentice: true, tafeDay: 1, weeklyCapacity: 42},
     ];
 
     const DEFAULT_PROJECTS = [
@@ -1994,13 +1994,12 @@
       "2025-04-21": "Easter Monday",
       "2025-04-25": "ANZAC Day",
       "2025-06-09": "King's Birthday",
-      "2025-08-04": "Bank Holiday",
       "2025-10-06": "Labour Day",
       "2025-12-25": "Christmas Day",
       "2025-12-26": "Boxing Day",
       "2026-01-01": "New Year's Day",
       "2026-01-26": "Australia Day",
-      "2026-03-09": "Labour Day",
+      "2026-10-05": "Labour Day",
       "2026-04-03": "Good Friday",
       "2026-04-04": "Easter Saturday",
       "2026-04-05": "Easter Sunday",
@@ -2011,7 +2010,7 @@
       "2026-12-28": "Boxing Day (observed)",
       "2027-01-01": "New Year's Day",
       "2027-01-26": "Australia Day",
-      "2027-03-15": "Labour Day",
+      "2027-10-04": "Labour Day",
       "2027-03-26": "Good Friday",
       "2027-03-27": "Easter Saturday",
       "2027-03-28": "Easter Sunday",
@@ -2357,7 +2356,7 @@
       const diff = d.getDate() - day + (day === 0 ? -6 : 1);
       const monday = new Date(d.setDate(diff));
       const dates = [];
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 6; i++) { // Mon-Sat
         const date = new Date(monday);
         date.setDate(date.getDate() + i);
         dates.push(date);
@@ -2418,12 +2417,19 @@
       return slots;
     }
 
+    const LUNCH_DEDUCTION = 0.5; // 30-min lunch break per working day
+
     function getPersonWeeklyHours(person, weekDates) {
-      const personAllocations = allocations.filter(a =>
-        a.person === person &&
-        weekDates.some(d => formatDate(d) === a.date)
-      );
-      return personAllocations.reduce((sum, a) => sum + a.hours, 0);
+      let totalHours = 0;
+      let workDays = 0;
+      weekDates.forEach(d => {
+        const dayHours = allocations.filter(a => a.person === person && a.date === formatDate(d)).reduce((sum, a) => sum + a.hours, 0);
+        if (dayHours > 0) {
+          totalHours += dayHours;
+          workDays++;
+        }
+      });
+      return Math.max(0, totalHours - (workDays * LUNCH_DEDUCTION));
     }
 
     function getDayAllocations(person, date) {
@@ -2600,7 +2606,7 @@
       const durationStr = durationMins > 0 ? `${durationHrs}h ${durationMins}m` : `${durationHrs}h`;
 
       const preview = document.getElementById('timePreview');
-      preview.innerHTML = `<strong>${formatHour(startHour)} → ${formatHour(endHour)}</strong> &nbsp; <span style="color: var(--info); font-weight: 700;">${durationStr}</span>`;
+      preview.innerHTML = `<strong>${formatHour(startHour)} → ${formatHour(endHour)}</strong> &nbsp; <span style="color: var(--info); font-weight: 700;">${durationStr}</span> <span style="color: var(--text-secondary); font-size: 0.8em;">(30min lunch deducted from daily total)</span>`;
     }
 
     function checkOverlap() {
@@ -2649,10 +2655,12 @@
         // Build per-person rows for this day
         const personRows = TEAM.map(person => {
           const dayAllocs = getDayAllocations(person.id, dateStr);
-          if (dayAllocs.length === 0) return '';
+          const tafeDay = isTafeDay(person, dateStr);
+          if (dayAllocs.length === 0 && !tafeDay) return '';
 
           const totalPersonHours = dayAllocs.reduce((s, a) => s + a.hours, 0);
-          const pillsHtml = dayAllocs.map(a => {
+          const tafePillHtml = tafeDay && dayAllocs.length === 0 ? `<div style="width: 80%; min-width: 0; padding: 3px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; background: #3b82f6; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box;">TAFE</div>` : '';
+          const pillsHtml = (tafeDay && dayAllocs.length === 0 ? tafePillHtml : '') + dayAllocs.map(a => {
             const color = a.type === 'project' ? getProjectColor(a.label) : (a.type === 'service' ? '#f97316' : (a.type === 'admin' ? '#ef4444' : (a.type === 'leave' ? '#eab308' : (a.type === 'tafe' ? '#3b82f6' : '#94a3b8'))));
             const widthPct = (a.hours / 10) * 100; // 10h = full width
             const shortLabel = a.label.length > 18 ? a.label.substring(0, 18) + '...' : a.label;
@@ -2667,7 +2675,10 @@
           `;
         }).filter(r => r).join('');
 
-        const totalHours = TEAM.reduce((sum, p) => sum + getDayAllocations(p.id, dateStr).reduce((s, a) => s + a.hours, 0), 0);
+        let rawTotal = 0;
+        let workingPeople = 0;
+        TEAM.forEach(p => { const h = getDayAllocations(p.id, dateStr).reduce((s, a) => s + a.hours, 0); rawTotal += h; if (h > 0) workingPeople++; });
+        const totalHours = Math.max(0, rawTotal - (workingPeople * LUNCH_DEDUCTION));
 
         return `
           <div class="mobile-week-day" data-date="${dateStr}" style="background: white; border-radius: 0.5rem; margin-bottom: 0.5rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: pointer; ${isToday ? 'border-left: 4px solid var(--primary-dark);' : ''} ${hol ? 'background: rgba(239,68,68,0.04);' : ''}">
@@ -2784,15 +2795,22 @@
       dailyHtml += '<tr class="daily-total-row"><td>Daily Total</td>';
       let weekGrandTotal = 0;
       weekDates.forEach(d => {
-        const total = TEAM.reduce((sum, p) => sum + getDayAllocations(p.id, d).reduce((s, a) => s + a.hours, 0), 0);
-        weekGrandTotal += total;
-        dailyHtml += `<td>${total}h</td>`;
+        let dayRawTotal = 0;
+        let dayWorkingPeople = 0;
+        TEAM.forEach(p => {
+          const personDayHours = getDayAllocations(p.id, d).reduce((s, a) => s + a.hours, 0);
+          dayRawTotal += personDayHours;
+          if (personDayHours > 0) dayWorkingPeople++;
+        });
+        const dayTotal = Math.max(0, dayRawTotal - (dayWorkingPeople * LUNCH_DEDUCTION));
+        weekGrandTotal += dayTotal;
+        dailyHtml += `<td>${dayTotal}h</td>`;
       });
       dailyHtml += '</tr></table>';
       dailyHtml += `<div style="text-align:right; font-weight:700; font-size:0.95rem; margin-top:0.5rem; color:var(--text-primary);">Week Grand Total: ${weekGrandTotal}h</div>`;
 
       // Section 4: Team Settings
-      const TAFE_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+      const TAFE_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       let teamSettingsHtml = `<table class="projects-table">
         <tr><th>Name</th><th>Apprentice</th><th>TAFE Day</th><th>Capacity</th><th>Actions</th></tr>`;
       TEAM.forEach((person, idx) => {
@@ -2923,7 +2941,7 @@
     async function renderWeekView() {
       const weekDates = getWeekDates(currentDate);
       const dateFrom = new Date(weekDates[0]);
-      const dateTo = new Date(weekDates[4]);
+      const dateTo = new Date(weekDates[5]);
       dateTo.setDate(dateTo.getDate() + 1);
 
       await loadAllocations(dateFrom, dateTo);
@@ -2948,7 +2966,7 @@
         // Time slot labels row
         const timeLabelsRow = document.getElementById('weekTimeLabels');
         if (timeLabelsRow) {
-          timeLabelsRow.style.gridTemplateColumns = '140px repeat(5, 1fr)';
+          timeLabelsRow.style.gridTemplateColumns = '140px repeat(6, 1fr)';
           timeLabelsRow.innerHTML = '<div style="background: #f8fafc; border-right: 1px solid var(--border-color);"></div>' +
             weekDates.map(() => `
               <div class="week-time-labels">
@@ -2995,7 +3013,7 @@
       }
 
       document.getElementById('weekRange').textContent =
-        `${formatDateDisplay(weekDates[0])} – ${formatDateDisplay(weekDates[4])}`;
+        `${formatDateDisplay(weekDates[0])} – ${formatDateDisplay(weekDates[5])}`;
     }
 
     function renderMobileDayViewSingle(dateObj) {
@@ -3007,8 +3025,15 @@
           <div style="display: flex; flex-direction: column;">
             ${TEAM.map(person => {
               const dayAllocs = getDayAllocations(person.id, selectedDate);
+              const tafeDay = isTafeDay(person, selectedDate);
               const totalHours = dayAllocs.reduce((sum, a) => sum + a.hours, 0);
-              const allocsHtml = dayAllocs.map(a => {
+              const allocsHtml = (tafeDay && dayAllocs.length === 0 ? `
+                  <div class="allocation-pill tafe" style="flex-direction: row; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; padding: 0.625rem 0.75rem; font-size: 0.9rem; background: #3b82f6; color: white;">
+                    <div style="flex: 1; min-width: 0;">
+                      <span class="pill-label" style="font-size: 0.9rem;">TAFE</span>
+                    </div>
+                  </div>
+                ` : '') + dayAllocs.map(a => {
                 const color = a.type === 'project' ? getProjectColor(a.label) : (a.type === 'service' ? '#f97316' : (a.type === 'admin' ? '#94a3b8' : '#cbd5e1'));
                 return `
                   <div class="allocation-pill ${a.type}" style="flex-direction: row; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; padding: 0.625rem 0.75rem; font-size: 0.9rem; ${a.type === 'project' ? 'color: ' + color : ''}" data-key="${a.key}">
@@ -3020,6 +3045,7 @@
                   </div>
                 `;
               }).join('');
+              const hasContent = dayAllocs.length > 0 || tafeDay;
               return `
                 <div style="border-bottom: 1px solid var(--border-color); padding: 0.75rem;" data-person="${person.id}" data-date="${selectedDate}">
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
@@ -3028,7 +3054,7 @@
                   </div>
                   <div style="display: flex; gap: 0.5rem; align-items: stretch;">
                     <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.375rem;">
-                      ${allocsHtml || '<div style="color: var(--text-secondary); font-size: 0.85rem; padding: 0.5rem 0;">No allocations</div>'}
+                      ${hasContent ? allocsHtml : '<div style="color: var(--text-secondary); font-size: 0.85rem; padding: 0.5rem 0;">No allocations</div>'}
                     </div>
                     <button class="mobile-add-btn" onclick="openModal('${person.id}', '${selectedDate}', 0)" style="padding: 0.375rem 0.5rem; border: 2px dashed var(--border-color); border-radius: 0.375rem; background: transparent; color: var(--text-secondary); font-size: 0.7rem; font-weight: 600; cursor: pointer; min-width: 36px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">+</button>
                   </div>
@@ -3136,8 +3162,8 @@
           const dayAllocs = allocations.filter(a => a.date === dateStr);
           const hol = getHoliday(dateStr);
           const today = isToday(date);
-          const totalHours = dayAllocs.reduce((sum, a) => sum + a.hours, 0);
           const peopleCount = new Set(dayAllocs.map(a => a.person)).size;
+          const totalHours = Math.max(0, dayAllocs.reduce((sum, a) => sum + a.hours, 0) - (peopleCount * LUNCH_DEDUCTION));
 
           // Group by project for a compact summary
           const projectSummary = {};
@@ -3186,24 +3212,24 @@
       let current = new Date(startDate);
       while (current <= lastDay || weeks.length < 4) {
         const week = [];
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 6; i++) { // Mon-Sat
           week.push(new Date(current));
           current.setDate(current.getDate() + 1);
         }
-        current.setDate(current.getDate() + 2); // skip weekend
+        current.setDate(current.getDate() + 1); // skip Sunday
         weeks.push(week);
         if (current > lastDay && weeks.length >= 4) break;
       }
 
       // Load allocations for the full visible range (including overflow days)
       const visibleStart = weeks[0][0];
-      const visibleEnd = weeks[weeks.length - 1][4];
+      const visibleEnd = weeks[weeks.length - 1][5];
       await loadAllocations(visibleStart, visibleEnd);
 
       // Render header
       const monthGrid = document.getElementById('monthGrid');
       let html = '<div class="month-grid-header">';
-      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach(day => {
+      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(day => {
         html += `<div class="month-grid-header-cell">${day}</div>`;
       });
       html += '</div><div class="month-grid-body">';
@@ -3244,7 +3270,7 @@
     async function renderSummaryView() {
       const weekDates = getWeekDates(currentDate);
       const dateFrom = new Date(weekDates[0]);
-      const dateTo = new Date(weekDates[4]);
+      const dateTo = new Date(weekDates[5]);
       dateTo.setDate(dateTo.getDate() + 1);
 
       await loadAllocations(dateFrom, dateTo);
@@ -3298,7 +3324,7 @@
       }
 
       document.getElementById('summaryRange').textContent =
-        `${formatDateDisplay(weekDates[0])} – ${formatDateDisplay(weekDates[4])}`;
+        `${formatDateDisplay(weekDates[0])} – ${formatDateDisplay(weekDates[5])}`;
     }
 
     function renderCurrentView() {
@@ -3318,7 +3344,7 @@
       if (currentView === 'week') await renderWeekView();
       else if (currentView === 'day') {
         const weekDates = getWeekDates(currentDate);
-        await loadAllocations(new Date(weekDates[0]), new Date(weekDates[4]));
+        await loadAllocations(new Date(weekDates[0]), new Date(weekDates[5]));
         renderDayView();
       }
       else if (currentView === 'month') await renderMonthView();
@@ -3336,7 +3362,7 @@
       const diff = touchStartX - e.changedTouches[0].screenX;
       if (Math.abs(diff) < 50) return;
       if (diff > 0) {
-        mobileDayIndex = Math.min(mobileDayIndex + 1, 4);
+        mobileDayIndex = Math.min(mobileDayIndex + 1, 5);
       } else {
         mobileDayIndex = Math.max(mobileDayIndex - 1, 0);
       }
