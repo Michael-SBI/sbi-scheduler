@@ -2073,20 +2073,49 @@
     const SLOT_HOURS = 2;
 
     // Supabase config (allocations storage)
+    // The publishable key only reaches the sched_* functions below. Every one of them
+    // checks the SBI team code, so the key on its own can't read or change anything.
     const SUPABASE_URL = "https://qocnejikjshiaxisutqg.supabase.co";
     const SUPABASE_KEY = "sb_publishable_cl5xZQRnumEqsJvYLX84FA_VLOq3ZvI";
-    const SUPABASE_REST = SUPABASE_URL + "/rest/v1/allocations";
-    const SUPABASE_TEAM = SUPABASE_URL + "/rest/v1/team_members";
-    const SUPABASE_PROJECTS = SUPABASE_URL + "/rest/v1/projects";
-    const SUPABASE_SERVICES = SUPABASE_URL + "/rest/v1/service_tasks";
+    const SB_RPC = SUPABASE_URL + "/rest/v1/rpc/";
+    const CODE_KEY = "sbi-scheduler-code";
 
-    // Project and service data fetched from Supabase (synced from ClickUp periodically)
     const SB_HEADERS = {
       "apikey": SUPABASE_KEY,
       "Authorization": "Bearer " + SUPABASE_KEY,
-      "Content-Type": "application/json",
-      "Prefer": "return=representation"
+      "Content-Type": "application/json"
     };
+
+    // The team code is asked for once per device and kept on that device.
+    function teamCode() {
+      let c = null;
+      try { c = localStorage.getItem(CODE_KEY); } catch (e) {}
+      if (!c) {
+        c = (window.prompt("Enter the SBI team code for the labour schedule:") || "").trim();
+        if (c) { try { localStorage.setItem(CODE_KEY, c); } catch (e) {} }
+      }
+      return c;
+    }
+
+    async function rpc(name, args) {
+      const res = await fetch(SB_RPC + name, {
+        method: "POST",
+        headers: SB_HEADERS,
+        body: JSON.stringify(Object.assign({p_code: teamCode()}, args || {}))
+      });
+      if (res.status === 401 || res.status === 403) {
+        try { localStorage.removeItem(CODE_KEY); } catch (e) {}
+        showToast("Team code not accepted. Reload the page and enter it again.", "error");
+        throw new Error("team code not accepted");
+      }
+      if (!res.ok) {
+        let msg = "error " + res.status;
+        try { msg = (await res.json()).message || msg; } catch (e) {}
+        throw new Error(msg);
+      }
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
 
     // State
     let allocations = [];
@@ -2165,12 +2194,7 @@
     // Load team members from Supabase
     async function loadTeam() {
       try {
-        const url = SUPABASE_TEAM + "?select=*&order=sort_order";
-        const response = await fetch(url, {
-          method: "GET",
-          headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY}
-        });
-        const data = await response.json();
+        const data = await rpc("sched_team");
         if (Array.isArray(data) && data.length > 0) {
           TEAM = data.map(row => ({
             id: row.id,
@@ -2197,33 +2221,19 @@
         sort_order: member.sortOrder || TEAM.indexOf(member),
         updated_at: new Date().toISOString()
       };
-      await fetch(SUPABASE_TEAM + "?on_conflict=id", {
-        method: "POST",
-        headers: {...SB_HEADERS, "Prefer": "return=representation,resolution=merge-duplicates"},
-        body: JSON.stringify(row)
-      });
+      await rpc("sched_team_put", {p_row: row});
     }
 
     async function deleteTeamMember(id) {
-      await fetch(SUPABASE_TEAM + `?id=eq.${id}`, {
-        method: "DELETE",
-        headers: SB_HEADERS
-      });
+      await rpc("sched_team_del", {p_id: id});
     }
 
     // Load projects from Supabase (synced from ClickUp)
     async function loadProjects() {
       try {
-        const response = await fetch(SUPABASE_PROJECTS + "?select=name&order=name", {
-          headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY}
-        });
-        if (response.ok) {
-          const data = await response.json();
-          if (Array.isArray(data) && data.length > 0) {
-            PROJECTS = data.map(r => r.name).sort();
-          } else {
-            PROJECTS = [...DEFAULT_PROJECTS];
-          }
+        const data = await rpc("sched_projects");
+        if (Array.isArray(data) && data.length > 0) {
+          PROJECTS = data.map(r => r.name).sort();
         } else {
           PROJECTS = [...DEFAULT_PROJECTS];
         }
@@ -2240,20 +2250,15 @@
 
     async function loadServiceTasks() {
       try {
-        const response = await fetch(SUPABASE_SERVICES + "?select=name,clickup_task_id,clickup_task_url&order=name", {
-          headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY}
-        });
-        if (response.ok) {
-          const data = await response.json();
-          if (Array.isArray(data) && data.length > 0) {
-            Object.keys(SERVICE_TASK_URLS).forEach(k => delete SERVICE_TASK_URLS[k]);
-            data.forEach(t => {
-              SERVICE_TASK_URLS[t.name] = t.clickup_task_url || ("https://app.clickup.com/t/" + t.clickup_task_id);
-            });
-            const select = document.getElementById('serviceSelect');
-            select.innerHTML = '<option value="">Select a service task...</option>' +
-              data.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
-          }
+        const data = await rpc("sched_services");
+        if (Array.isArray(data) && data.length > 0) {
+          Object.keys(SERVICE_TASK_URLS).forEach(k => delete SERVICE_TASK_URLS[k]);
+          data.forEach(t => {
+            SERVICE_TASK_URLS[t.name] = t.clickup_task_url || ("https://app.clickup.com/t/" + t.clickup_task_id);
+          });
+          const select = document.getElementById('serviceSelect');
+          select.innerHTML = '<option value="">Select a service task...</option>' +
+            data.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
         }
       } catch (error) {
         console.error("Error loading service tasks:", error);
@@ -2266,12 +2271,7 @@
       try {
         const from = formatDate(dateFrom);
         const to = formatDate(dateTo);
-        const url = SUPABASE_REST + "?select=*&date=gte." + from + "&date=lte." + to;
-        const response = await fetch(url, {
-          method: "GET",
-          headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY}
-        });
-        const data = await response.json();
+        const data = await rpc("sched_allocs", {p_from: from, p_to: to});
         // Map snake_case from DB to camelCase used in frontend
         allocations = (Array.isArray(data) ? data : []).map(row => ({
           key: row.key,
@@ -2309,20 +2309,11 @@
           note: allocation.note,
           updated_at: allocation.updatedAt || new Date().toISOString()
         };
-        const response = await fetch(SUPABASE_REST + "?on_conflict=key", {
-          method: "POST",
-          headers: {...SB_HEADERS, "Prefer": "return=representation,resolution=merge-duplicates"},
-          body: JSON.stringify(row)
-        });
-        if (response.ok) {
-          showToast("Allocation saved", "success");
-          await refreshData();
-        } else {
-          const err = await response.json();
-          showToast("Failed to save: " + (err.message || "unknown error"), "error");
-        }
+        await rpc("sched_alloc_put", {p_row: row});
+        showToast("Allocation saved", "success");
+        await refreshData();
       } catch (error) {
-        showToast("Failed to save allocation", "error");
+        showToast("Failed to save: " + (error.message || "unknown error"), "error");
         console.error(error);
       } finally {
         showLoading(false);
@@ -2332,16 +2323,9 @@
     async function deleteAllocation(key) {
       showLoading(true);
       try {
-        const response = await fetch(SUPABASE_REST + "?key=eq." + encodeURIComponent(key), {
-          method: "DELETE",
-          headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY}
-        });
-        if (response.ok) {
-          showToast("Allocation deleted", "success");
-          await refreshData();
-        } else {
-          showToast("Failed to delete allocation", "error");
-        }
+        await rpc("sched_alloc_del", {p_key: key});
+        showToast("Allocation deleted", "success");
+        await refreshData();
       } catch (error) {
         showToast("Failed to delete allocation", "error");
         console.error(error);
