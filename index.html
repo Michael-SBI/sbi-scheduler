@@ -1618,8 +1618,36 @@
             inset 0 0 30px rgba(217, 119, 87, 0.1);
         }
       }
-    </style></head>
+    .signin-overlay {
+      display: none; position: fixed; inset: 0; z-index: 3000;
+      background: var(--primary-dark); align-items: center; justify-content: center; padding: 1.5rem;
+    }
+    .signin-overlay.active { display: flex; }
+    .signin-card {
+      background: white; border-radius: 0.75rem; padding: 2rem 1.75rem; max-width: 360px; width: 100%;
+      text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .signin-logo { max-width: 180px; height: auto; margin: 0 auto 1rem; display: block; border-radius: 0.375rem; }
+    .signin-title { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem; }
+    .signin-text { font-size: 0.9rem; color: var(--text-secondary); margin: 0 0 1.25rem; line-height: 1.4; }
+    .signin-btn { display: flex; justify-content: center; min-height: 44px; }
+    .signin-msg { color: var(--error); font-size: 0.85rem; margin: 1rem 0 0; min-height: 1em; }
+    .user-chip { color: #cbd5e1; font-size: 0.8rem; white-space: nowrap; }
+    .header-btn.signout-btn { background: transparent; border: 1px solid #475569; color: #cbd5e1; }
+    .modal.read-only .modal-tab:not(.active) { display: none; }
+    </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
 <body class="clickup-chrome-ext_installed">
+  <div class="signin-overlay" id="signinOverlay">
+    <div class="signin-card">
+      <img class="signin-logo" id="signinLogo" alt="Spoke Building &amp; Interiors">
+      <div class="signin-title">Labour Schedule</div>
+      <p class="signin-text">Sign in with your Spoke Google account (@spokebi.com.au). You'll stay signed in on this device for 30 days.</p>
+      <div id="signinBtn" class="signin-btn"></div>
+      <p class="signin-msg" id="signinMsg"></p>
+    </div>
+  </div>
   <div class="header">
     <div class="header-left">
       <div class="header-logo">
@@ -1635,6 +1663,8 @@
         <button class="view-btn" data-view="summary">Summary</button>
       </div>
       <button class="header-btn" id="refreshBtn">🔄 Refresh</button>
+      <span class="user-chip" id="userChip" style="display:none"></span>
+      <button class="header-btn signout-btn" id="signOutBtn" style="display:none">Sign out</button>
     </div>
   </div>
 
@@ -2073,12 +2103,19 @@
     const SLOT_HOURS = 2;
 
     // Supabase config (allocations storage)
-    // The publishable key only reaches the sched_* functions below. Every one of them
-    // checks the SBI team code, so the key on its own can't read or change anything.
+    // People sign in with their Spoke Google account. The sched-signin function checks the Google
+    // token and starts a 30-day session; every lab_* function checks that session, and only the
+    // editors (Chadd and Cooper) can change anything. The publishable key alone can't read or change anything.
     const SUPABASE_URL = "https://qocnejikjshiaxisutqg.supabase.co";
     const SUPABASE_KEY = "sb_publishable_cl5xZQRnumEqsJvYLX84FA_VLOq3ZvI";
     const SB_RPC = SUPABASE_URL + "/rest/v1/rpc/";
-    const CODE_KEY = "sbi-scheduler-code";
+    const SIGNIN_URL = SUPABASE_URL + "/functions/v1/sched-signin";
+    const GOOGLE_CLIENT_ID = "__GOOGLE_CLIENT_ID__";
+    const SESSION_KEY = "sbi-scheduler-session";
+    const VIEW_ONLY_MSG = "View only. Chadd or Cooper can change the schedule.";
+    let SESSION = null;
+    let ME = null;
+    let CAN_EDIT = false;
 
     const SB_HEADERS = {
       "apikey": SUPABASE_KEY,
@@ -2086,27 +2123,95 @@
       "Content-Type": "application/json"
     };
 
-    // The team code is asked for once per device and kept on that device.
-    function teamCode() {
-      let c = null;
-      try { c = localStorage.getItem(CODE_KEY); } catch (e) {}
-      if (!c) {
-        c = (window.prompt("Enter the SBI team code for the labour schedule:") || "").trim();
-        if (c) { try { localStorage.setItem(CODE_KEY, c); } catch (e) {} }
-      }
-      return c;
+    function readSession() { try { return localStorage.getItem(SESSION_KEY); } catch (e) { return null; } }
+    function saveSession(t) { try { localStorage.setItem(SESSION_KEY, t); } catch (e) {} }
+    function clearSession() {
+      try { localStorage.removeItem(SESSION_KEY); localStorage.removeItem("sbi-scheduler-code"); } catch (e) {}
+      SESSION = null;
     }
 
-    async function rpc(name, args) {
+    // Coming back from Google: the sign-in function puts the session (or an error) in the URL fragment.
+    function takeSignInResult() {
+      const h = new URLSearchParams(location.hash.slice(1));
+      const err = h.get("signin_error");
+      if (h.get("s")) saveSession(h.get("s"));
+      if (h.has("s") || h.has("signin_error")) {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+      return err;
+    }
+
+    function showSignIn(message) {
+      const logo = document.querySelector(".header-logo img");
+      if (logo) document.getElementById("signinLogo").src = logo.src;
+      document.getElementById("signinMsg").textContent = message || "";
+      document.getElementById("signinOverlay").classList.add("active");
+      const draw = () => {
+        if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(draw, 200); return; }
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          ux_mode: "redirect",
+          login_uri: SIGNIN_URL,
+          hd: "spokebi.com.au",
+          auto_select: false
+        });
+        google.accounts.id.renderButton(document.getElementById("signinBtn"),
+          { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill", width: 260 });
+      };
+      draw();
+    }
+
+    function applyAccess() {
+      const name = (ME || "").split("@")[0];
+      const chip = document.getElementById("userChip");
+      chip.textContent = name.charAt(0).toUpperCase() + name.slice(1) + (CAN_EDIT ? "" : " · view only");
+      chip.style.display = "";
+      document.getElementById("signOutBtn").style.display = "";
+      if (!CAN_EDIT) {
+        const hint = document.querySelector(".hint");
+        if (hint) hint.textContent = "👀 " + VIEW_ONLY_MSG;
+      }
+    }
+
+    // Runs before anything loads. Shows the sign-in screen when there's no valid session.
+    async function ensureSession() {
+      const err = takeSignInResult();
+      SESSION = readSession();
+      if (SESSION) {
+        try {
+          const me = await rpc("lab_me", {}, true);
+          ME = me.email;
+          CAN_EDIT = !!me.can_edit;
+          applyAccess();
+          return;
+        } catch (e) {
+          if (!e.signedOut) { showToast("Couldn't reach the schedule: " + e.message, "error"); return; }
+        }
+      }
+      showSignIn(err || "");
+      await new Promise(() => {}); // the page reloads after Google sends them back
+    }
+
+    async function signOut() {
+      try {
+        await fetch(SB_RPC + "lab_signout", { method: "POST", headers: SB_HEADERS, body: JSON.stringify({ p_session: SESSION }) });
+      } catch (e) {}
+      clearSession();
+      try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+      location.reload();
+    }
+
+    async function rpc(name, args, quiet) {
+      if (!SESSION) { const e = new Error("not signed in"); e.signedOut = true; throw e; }
       const res = await fetch(SB_RPC + name, {
         method: "POST",
         headers: SB_HEADERS,
-        body: JSON.stringify(Object.assign({p_code: teamCode()}, args || {}))
+        body: JSON.stringify(Object.assign({ p_session: SESSION }, args || {}))
       });
       if (res.status === 401 || res.status === 403) {
-        try { localStorage.removeItem(CODE_KEY); } catch (e) {}
-        showToast("Team code not accepted. Reload the page and enter it again.", "error");
-        throw new Error("team code not accepted");
+        clearSession();
+        if (!quiet) showSignIn("Your sign-in has ended. Sign in again.");
+        const e = new Error("not signed in"); e.signedOut = true; throw e;
       }
       if (!res.ok) {
         let msg = "error " + res.status;
@@ -2115,6 +2220,22 @@
       }
       const text = await res.text();
       return text ? JSON.parse(text) : null;
+    }
+
+    // Viewers can open a booking to read it, but nothing in the form can be changed.
+    function setModalReadOnly(ro) {
+      const overlay = document.getElementById("modalOverlay");
+      overlay.querySelector(".modal").classList.toggle("read-only", ro);
+      overlay.querySelectorAll(".modal-body input, .modal-body select, .modal-body textarea")
+        .forEach(el => { el.disabled = ro; });
+      document.getElementById("modalSaveBtn").style.display = ro ? "none" : "";
+      if (ro) {
+        document.getElementById("modalDeleteBtn").style.display = "none";
+        document.getElementById("modalTitle").textContent = "Booking details";
+        document.getElementById("modalCancelBtn").textContent = "Close";
+      } else {
+        document.getElementById("modalCancelBtn").textContent = "Cancel";
+      }
     }
 
     // State
@@ -2194,7 +2315,7 @@
     // Load team members from Supabase
     async function loadTeam() {
       try {
-        const data = await rpc("sched_team");
+        const data = await rpc("lab_team");
         if (Array.isArray(data) && data.length > 0) {
           TEAM = data.map(row => ({
             id: row.id,
@@ -2221,17 +2342,17 @@
         sort_order: member.sortOrder || TEAM.indexOf(member),
         updated_at: new Date().toISOString()
       };
-      await rpc("sched_team_put", {p_row: row});
+      await rpc("lab_team_put", {p_row: row});
     }
 
     async function deleteTeamMember(id) {
-      await rpc("sched_team_del", {p_id: id});
+      await rpc("lab_team_del", {p_id: id});
     }
 
     // Load projects from Supabase (synced from ClickUp)
     async function loadProjects() {
       try {
-        const data = await rpc("sched_projects");
+        const data = await rpc("lab_projects");
         if (Array.isArray(data) && data.length > 0) {
           PROJECTS = data.map(r => r.name).sort();
         } else {
@@ -2250,7 +2371,7 @@
 
     async function loadServiceTasks() {
       try {
-        const data = await rpc("sched_services");
+        const data = await rpc("lab_services");
         if (Array.isArray(data) && data.length > 0) {
           Object.keys(SERVICE_TASK_URLS).forEach(k => delete SERVICE_TASK_URLS[k]);
           data.forEach(t => {
@@ -2271,7 +2392,7 @@
       try {
         const from = formatDate(dateFrom);
         const to = formatDate(dateTo);
-        const data = await rpc("sched_allocs", {p_from: from, p_to: to});
+        const data = await rpc("lab_allocs", {p_from: from, p_to: to});
         // Map snake_case from DB to camelCase used in frontend
         allocations = (Array.isArray(data) ? data : []).map(row => ({
           key: row.key,
@@ -2309,7 +2430,7 @@
           note: allocation.note,
           updated_at: allocation.updatedAt || new Date().toISOString()
         };
-        await rpc("sched_alloc_put", {p_row: row});
+        await rpc("lab_alloc_put", {p_row: row});
         showToast("Allocation saved", "success");
         await refreshData();
       } catch (error) {
@@ -2323,7 +2444,7 @@
     async function deleteAllocation(key) {
       showLoading(true);
       try {
-        await rpc("sched_alloc_del", {p_key: key});
+        await rpc("lab_alloc_del", {p_key: key});
         showToast("Allocation deleted", "success");
         await refreshData();
       } catch (error) {
@@ -2464,6 +2585,7 @@
 
     // UI: Modal
     function openModal(person, date, startSlot, editKey = null) {
+      if (!CAN_EDIT && !editKey) { showToast(VIEW_ONLY_MSG, "info"); return; }
       const modal = document.getElementById('modalOverlay');
       pendingAllocation = {person, date, startSlot};
       editingKey = editKey;
@@ -2534,6 +2656,7 @@
 
       updateTimePreview();
       checkOverlap();
+      setModalReadOnly(!CAN_EDIT);
       modal.classList.add('active');
     }
 
@@ -2830,10 +2953,10 @@
           <div class="summary-section-title">Daily Grid</div>
           ${dailyHtml}
         </div>
-        <div class="summary-section">
+        ${CAN_EDIT ? `<div class="summary-section">
           <div class="summary-section-title">Team Settings</div>
           ${teamSettingsHtml}
-        </div>
+        </div>` : ''}
       `;
       container.style.display = 'block';
 
@@ -3357,6 +3480,8 @@
 
     // Event listeners
     document.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('signOutBtn').addEventListener('click', signOut);
+      await ensureSession();
       await loadTeam();
       await loadProjects();
       await loadServiceTasks();
@@ -3625,6 +3750,7 @@
       let justFinishedDrag = false; // Flag to prevent click after drag
 
       function startDragWatch(e, pill) {
+        if (!CAN_EDIT) return;
         const isTouch = e.type === 'touchstart';
         const clientX = isTouch ? e.touches[0].clientX : e.clientX;
         const clientY = isTouch ? e.touches[0].clientY : e.clientY;

@@ -2,7 +2,7 @@
 // Network-first strategy — always fetch fresh data from Supabase,
 // only cache the app shell for faster startup
 
-const CACHE_NAME = 'sbi-scheduler-v1';
+const CACHE_NAME = 'sbi-scheduler-v2';
 const SHELL_FILES = [
   './',
   './index.html',
