@@ -1,0 +1,3933 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SBI Labour Schedule</title>
+  <link rel="manifest" href="../manifest.json">
+  <meta name="theme-color" content="#1e293b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SBI Schedule">
+  <link rel="apple-touch-icon" href="../icon-180.png">
+  <script>if ('serviceWorker' in navigator) </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-dark: #1e293b;
+      --primary-light: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --border-color: #e2e8f0;
+      --success: #10b981;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --info: #3b82f6;
+
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .header {
+      background: var(--primary-dark);
+      color: white;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-logo img {
+      height: 36px;
+      width: auto;
+      border-radius: 4px;
+      background: white;
+      padding: 6px 10px;
+      object-fit: contain;
+    }
+
+    .header-logo-text {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: white;
+      border-radius: 4px;
+      padding: 4px 12px;
+      height: 44px;
+    }
+
+    .header-logo-text .logo-sbi {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #1e293b;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .header-logo-text .logo-divider {
+      width: 2px;
+      height: 24px;
+      background: #cbd5e1;
+    }
+
+    .header-logo-text .logo-full {
+      font-size: 0.55rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      line-height: 1.3;
+    }
+
+    .header-subtitle {
+      font-size: 1rem;
+      font-weight: 600;
+      opacity: 0.9;
+      letter-spacing: 0.5px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 0.375rem;
+      border-radius: 0.375rem;
+    }
+
+    .view-btn {
+      background: transparent;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 0.25rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .view-btn.active {
+      background: white;
+      color: var(--primary-dark);
+    }
+
+    .view-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .header-btn {
+      background: var(--info);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .header-btn:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+    }
+
+    .header-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Main container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      padding-bottom: 6rem;
+    }
+
+    /* Hint */
+    .hint {
+      background: rgba(30, 41, 59, 0.05);
+      color: var(--text-secondary);
+      padding: 0.75rem 1rem;
+      border-radius: 0.375rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.875rem;
+      border-left: 4px solid var(--primary-dark);
+    }
+
+    /* View container */
+    .view-container {
+      display: none;
+    }
+
+    .view-container.active {
+      display: block;
+      animation: fadeIn 0.2s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Week view */
+    .week-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .week-nav {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .nav-btn {
+      background: white;
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .week-range {
+      font-weight: 600;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    .month-range {
+      font-weight: 600;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    .day-date {
+      font-weight: 600;
+      min-width: 250px;
+      text-align: center;
+    }
+
+    .summary-range {
+      font-weight: 600;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    /* Week grid */
+    .week-grid {
+      background: white;
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+    }
+
+    .week-grid-header {
+      display: grid;
+      grid-template-columns: 140px repeat(6, 1fr);
+      border-bottom: 2px solid var(--border-color);
+      background: #f8fafc;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .week-grid-header-cell {
+      padding: 1rem;
+      text-align: center;
+      border-right: 1px solid var(--border-color);
+      font-size: 0.875rem;
+    }
+
+    .week-grid-header-cell:last-child {
+      border-right: none;
+    }
+
+    .week-grid-header-cell.today {
+      background: rgba(30, 41, 59, 0.07);
+    }
+
+    .week-grid-header-cell strong {
+      display: block;
+      font-weight: 600;
+    }
+
+    .date-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .week-grid-body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .week-row {
+      display: grid;
+      grid-template-columns: 140px repeat(6, 1fr);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .week-row:last-child {
+      border-bottom: none;
+    }
+
+    .week-row-label {
+      padding: 1rem;
+      background: #f8fafc;
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-size: 0.875rem;
+    }
+
+    .person-name {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .person-hours {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .week-cell {
+      border-right: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background 0.2s;
+      min-height: 90px;
+      position: relative;
+      overflow: hidden;
+      background-image:
+        linear-gradient(to right, #e8ecf0 1px, transparent 1px),
+        linear-gradient(to right, #e8ecf0 1px, transparent 1px),
+        linear-gradient(to right, #e8ecf0 1px, transparent 1px),
+        linear-gradient(to right, #e8ecf0 1px, transparent 1px);
+      background-position: 20% 0, 40% 0, 60% 0, 80% 0;
+      background-size: 1px 100%, 1px 100%, 1px 100%, 1px 100%;
+      background-repeat: no-repeat;
+    }
+
+    .week-cell:hover {
+      background-color: rgba(248, 250, 252, 0.5);
+    }
+
+    .week-cell:last-child {
+      border-right: none;
+    }
+
+    .week-cell.today {
+      background-color: rgba(30, 41, 59, 0.06);
+    }
+
+    .week-cell.holiday {
+      background-color: rgba(239, 68, 68, 0.06);
+    }
+
+    .week-grid-header-cell.holiday {
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .holiday-name {
+      display: block;
+      font-size: 0.6rem;
+      color: #be123c;
+      font-weight: 600;
+      margin-top: 0.15rem;
+    }
+
+    /* Time slot labels row inside week grid */
+    .week-grid-time-labels {
+      border-bottom: 1px solid var(--border-color);
+      background: #f8fafc;
+    }
+
+    .week-time-labels {
+      display: flex;
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+      padding: 0.2rem 0.5rem;
+      border-right: 1px solid var(--border-color);
+    }
+
+    .week-time-labels:last-child {
+      border-right: none;
+    }
+
+    .week-time-labels span {
+      flex: 1;
+      text-align: center;
+    }
+
+    /* Allocation pill */
+    .allocation-pill {
+      padding: 0.5rem;
+      border-radius: 0.375rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: flex-start;
+      overflow: hidden;
+      min-width: 0;
+      gap: 3px;
+      line-height: 1.35;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    .allocation-pill.project {
+      background: color-mix(in srgb, currentColor 18%, white 82%);
+      border: 3px solid currentColor;
+      color: inherit;
+      font-weight: 600;
+    }
+
+    .allocation-pill.admin {
+      background: linear-gradient(135deg, #fee2e2 0%, #fecaca 50%, #fda4af 100%);
+      color: #991b1b;
+      border: 3px solid #dc2626;
+      font-weight: 600;
+    }
+
+    .allocation-pill.service {
+      background: linear-gradient(135deg, #fff1e6 0%, #fed7aa 50%, #fdba74 100%);
+      color: #d45500;
+      border: 3px solid #e85d04;
+      font-weight: 600;
+    }
+
+    .allocation-pill.tafe {
+      background: linear-gradient(135deg, #dbeafe 0%, #93c5fd 50%, #60a5fa 100%);
+      color: #1e3a8a;
+      border: 3px solid #3b82f6;
+      font-weight: 700;
+    }
+
+    .allocation-pill.leave {
+      background: linear-gradient(135deg, #fef9c3 0%, #fde68a 50%, #fcd34d 100%);
+      color: #854d0e;
+      border: 3px solid #eab308;
+      font-weight: 600;
+    }
+
+    .pill-label {
+      white-space: normal;
+      word-break: break-word;
+      overflow: hidden;
+      width: 100%;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+
+    .allocation-hours {
+      font-weight: 700;
+      white-space: nowrap;
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    /* Drag-to-duplicate */
+    .allocation-pill.dragging {
+      opacity: 0.4;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 10000;
+      pointer-events: none;
+      opacity: 0.85;
+      transform: rotate(2deg) scale(1.05);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      border-radius: 0.375rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      white-space: nowrap;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .week-cell.drag-over,
+    .day-grid-cell.drag-over {
+      background: rgba(59, 130, 246, 0.12) !important;
+      outline: 2px dashed var(--info);
+      outline-offset: -2px;
+    }
+
+    /* Day grid */
+    .day-grid {
+      background: white;
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      overflow-x: auto;
+    }
+
+    .day-grid-header {
+      display: grid;
+      border-bottom: 2px solid var(--border-color);
+      background: #f8fafc;
+      font-weight: 600;
+      font-size: 0.875rem;
+      align-items: end;
+    }
+
+    .day-time-slot {
+      font-weight: 600;
+    }
+
+    .day-grid-row {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .day-grid-row:last-child {
+      border-bottom: none;
+    }
+
+    .day-grid-row-header {
+      padding: 1rem;
+      background: #f8fafc;
+      border-right: 1px solid var(--border-color);
+      font-weight: 500;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .day-grid-cells {
+      display: grid;
+    }
+
+    .day-grid-cell {
+      padding: 0.5rem;
+      border-right: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background 0.2s;
+      min-height: 60px;
+    }
+
+    .day-grid-cell:last-child {
+      border-right: none;
+    }
+
+    .day-grid-cell:hover {
+      background: #f8fafc;
+    }
+
+    /* Day view pills — full width, stacked vertically, with notes */
+    .day-pill {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      padding: 0.75rem !important;
+      gap: 0.5rem !important;
+      font-size: 1rem !important;
+    }
+
+    .day-pill .pill-label {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: unset !important;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .day-pill .allocation-hours {
+      font-size: 1.1rem;
+    }
+
+    .pill-note {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0.8;
+      font-style: italic;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.4;
+      width: 100%;
+    }
+
+    /* Month view */
+    .month-grid {
+      background: white;
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .month-grid-header {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      background: #f8fafc;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .month-grid-header-cell {
+      padding: 1rem;
+      text-align: center;
+      border-right: 1px solid var(--border-color);
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+
+    .month-grid-header-cell:last-child {
+      border-right: none;
+    }
+
+    .month-grid-body {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .month-cell {
+      padding: 0.75rem;
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      min-height: 100px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .month-cell:hover {
+      background: #f8fafc;
+    }
+
+    .month-cell.today {
+      background: rgba(30, 41, 59, 0.07);
+    }
+
+    .month-cell.holiday {
+      background: rgba(239, 68, 68, 0.06);
+    }
+
+    .month-cell.other-month {
+      opacity: 0.4;
+    }
+
+    .month-date {
+      font-weight: 600;
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .month-allocations {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .month-bar {
+      width: 100%;
+      padding: 3px 6px;
+      border-radius: 2px;
+      font-size: 0.65rem;
+      color: white;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Summary grid */
+    .summary-grid {
+      background: white;
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+    }
+
+    .summary-grid-header {
+      display: grid;
+      grid-template-columns: 140px repeat(6, 1fr);
+      border-bottom: 2px solid var(--border-color);
+      background: #f8fafc;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .summary-grid-header.mobile-only {
+      display: none;
+    }
+
+    .summary-grid-cell {
+      padding: 1rem;
+      text-align: center;
+      border-right: 1px solid var(--border-color);
+      font-size: 0.875rem;
+    }
+
+    .summary-grid-cell:last-child {
+      border-right: none;
+    }
+
+    .summary-grid-cell.today {
+      background: rgba(30, 41, 59, 0.07);
+    }
+
+    .summary-grid-cell.holiday {
+      background: rgba(190, 18, 60, 0.05);
+    }
+
+    .summary-cell.holiday {
+      background: rgba(190, 18, 60, 0.03);
+    }
+
+    .summary-grid-header .summary-grid-cell strong {
+      display: block;
+      font-weight: 600;
+    }
+
+    .summary-grid-body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .summary-row {
+      display: grid;
+      grid-template-columns: 140px repeat(6, 1fr);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-row-label {
+      padding: 1rem;
+      background: #f8fafc;
+      border-right: 1px solid var(--border-color);
+      font-weight: 600;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .summary-cell {
+      padding: 0.75rem;
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      min-height: 60px;
+    }
+
+    .summary-cell:hover {
+      background: #f8fafc;
+    }
+
+    .summary-cell:last-child {
+      border-right: none;
+    }
+
+    .summary-item {
+      padding: 0.375rem 0.5rem;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    /* Enhanced summary */
+    .summary-enhanced {
+      margin-top: 1.5rem;
+    }
+
+    .summary-section {
+      background: white;
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .summary-section-title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+    }
+
+    .util-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .util-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      background: white;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .util-label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .util-bar-track {
+      width: 100%;
+      height: 40px;
+      background: #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .util-bar-fill {
+      height: 100%;
+      background: #10b981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: width 0.3s;
+      min-width: 36px;
+    }
+
+    .util-percent {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .daily-totals-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .daily-totals-table th,
+    .daily-totals-table td {
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      text-align: center;
+    }
+
+    .daily-totals-table th {
+      background: #f8fafc;
+      font-weight: 600;
+    }
+
+    .daily-totals-table td:first-child,
+    .daily-totals-table th:first-child {
+      text-align: left;
+    }
+
+    .daily-totals-table .today {
+      background: rgba(30, 41, 59, 0.07);
+    }
+
+    .daily-total-row {
+      background: #f8fafc;
+      font-weight: 600;
+    }
+
+    .projects-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .projects-table th,
+    .projects-table td {
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    .projects-table th {
+      background: #f8fafc;
+      font-weight: 600;
+    }
+
+    .projects-table td:last-child,
+    .projects-table th:last-child {
+      text-align: center;
+    }
+
+    /* Legend — hidden, project colours on pills are sufficient */
+    .legend {
+      display: none;
+    }
+
+    /* Mobile */
+    .mobile-only {
+      display: none;
+    }
+
+    .mobile-day-view {
+      display: none;
+    }
+
+    .mobile-day-tabs {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 2px solid var(--border-color);
+      padding: 0.375rem 0.25rem;
+      padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
+      z-index: 100;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+      gap: 0.25rem;
+    }
+
+    .mobile-day-tab {
+      flex: 1;
+      padding: 0.625rem 0.25rem;
+      text-align: center;
+      font-size: 0.8rem;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-weight: 500;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-day-tab.active {
+      background: var(--primary-dark);
+      color: white;
+      font-weight: 700;
+    }
+
+    .mobile-day-tab.today-tab {
+      border: 2px solid var(--primary-dark);
+    }
+
+    .mobile-summary {
+      display: none;
+    }
+
+    .mobile-util-card {
+      padding: 1rem;
+      background: white;
+      border-radius: 0.375rem;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .util-bar-track {
+      background: #e2e8f0;
+      border-radius: 0.25rem;
+      overflow: hidden;
+    }
+
+    .util-bar-fill {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 0.5rem;
+      box-shadow: 0 20px 25px rgba(0, 0, 0, 0.15);
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-weight: 600;
+      font-size: 1.125rem;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+
+    .modal-close:hover {
+      color: var(--text-primary);
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      background: #f8fafc;
+    }
+
+    .modal-tab {
+      padding: 1rem;
+      cursor: pointer;
+      border: none;
+      background: none;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      font-weight: 500;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .modal-tab.active {
+      border-bottom-color: var(--info);
+      color: var(--info);
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+    }
+
+    .modal-tab-content {
+      display: none;
+    }
+
+    .modal-tab-content.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .form-select,
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 0.375rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+    }
+
+    .form-select:focus,
+    .form-input:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--info);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .time-select-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .time-select-group {
+      flex: 1;
+    }
+
+    .time-select-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .time-select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid var(--border-color);
+      border-radius: 0.375rem;
+      font-size: 1rem;
+      font-weight: 600;
+      background: white;
+      cursor: pointer;
+      appearance: auto;
+    }
+
+    .time-select:focus {
+      outline: none;
+      border-color: var(--info);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .time-select-arrow {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-top: 1.25rem;
+    }
+
+    .overlap-warning {
+      padding: 0.625rem 0.75rem;
+      background: #fef2f2;
+      border: 2px solid #ef4444;
+      border-radius: 0.375rem;
+      color: #b91c1c;
+      font-weight: 600;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    .time-preview {
+      padding: 0.75rem;
+      background: #f1f5f9;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 1rem;
+    }
+
+    .modal-footer {
+      padding: 1.5rem;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.375rem;
+      border: none;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.875rem;
+    }
+
+    .btn-primary {
+      background: var(--info);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-danger {
+      background: var(--error);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    /* Loading */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.1);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--info);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      z-index: 1001;
+      max-width: 400px;
+    }
+
+    .toast {
+      background: white;
+      padding: 1rem;
+      border-radius: 0.375rem;
+      box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      animation: slideIn 0.3s;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(400px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .toast.success {
+      border-left: 4px solid var(--success);
+    }
+
+    .toast.error {
+      border-left: 4px solid var(--error);
+    }
+
+    .toast.info {
+      border-left: 4px solid var(--info);
+    }
+
+    .toast-icon {
+      font-weight: 600;
+      font-size: 1.25rem;
+    }
+
+    .toast.success .toast-icon {
+      color: var(--success);
+    }
+
+    .toast.error .toast-icon {
+      color: var(--error);
+    }
+
+    .toast.info .toast-icon {
+      color: var(--info);
+    }
+
+    .toast-text {
+      flex: 1;
+      font-size: 0.875rem;
+    }
+
+    .toast-close {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+      /* Header — compact single row */
+      .header {
+        padding: 0.5rem 0.75rem;
+        gap: 0.5rem;
+      }
+
+      .header-left {
+        gap: 0.5rem;
+      }
+
+      .header-logo img {
+        height: 28px;
+        padding: 4px 6px;
+      }
+
+      .header-logo-text {
+        display: none;
+      }
+
+      .header-subtitle {
+        font-size: 0.85rem;
+      }
+
+      .header-controls {
+        width: 100%;
+        gap: 0.5rem;
+      }
+
+      .view-toggle {
+        flex: 1;
+        padding: 0.25rem;
+      }
+
+      .view-btn {
+        padding: 0.5rem 0.5rem;
+        font-size: 0.8rem;
+      }
+
+      .header-btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+      }
+
+      /* Container — tighter padding, room for bottom tabs */
+      .container {
+        padding: 0.75rem;
+        padding-bottom: 5.5rem;
+      }
+
+      /* Hint — hide on mobile, desktop-specific instructions */
+      .hint {
+        display: none;
+      }
+
+      /* Hide desktop grids */
+      .week-grid { display: none; }
+      .month-grid { display: none; }
+      .day-grid { display: none; }
+      .summary-grid { display: none; }
+
+      /* Show mobile views */
+      .mobile-day-view { display: block; }
+      .mobile-day-tabs { display: none; }
+      .mobile-summary { display: block; }
+      .mobile-only { display: block; }
+
+      /* Week navigation — compact */
+      .week-header {
+        margin-bottom: 0.75rem;
+        gap: 0.5rem;
+      }
+
+      .week-nav {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.25rem;
+      }
+
+      .nav-btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+      }
+
+      .week-range,
+      .month-range,
+      .day-date,
+      .summary-range {
+        font-size: 0.9rem;
+        min-width: unset;
+      }
+
+      /* Summary util cards — single column on very small screens */
+      .util-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+      }
+
+      /* Mobile util cards — bigger touch targets */
+      .mobile-util-card {
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+      }
+
+      /* Toast — full width */
+      .toast-container {
+        left: 0.75rem;
+        right: 0.75rem;
+        max-width: none;
+      }
+
+      .toast {
+        min-width: auto;
+      }
+
+      /* Modal — near full screen on mobile */
+      .modal {
+        width: 100%;
+        max-width: 100%;
+        max-height: 100vh;
+        height: 100vh;
+        border-radius: 0;
+      }
+
+      .modal-overlay.active {
+        align-items: stretch;
+      }
+
+      .modal-header {
+        padding: 1rem;
+        position: sticky;
+        top: 0;
+        background: white;
+        z-index: 10;
+      }
+
+      .modal-tabs {
+        padding: 0 0.75rem;
+        position: sticky;
+        top: 57px;
+        z-index: 10;
+      }
+
+      .modal-tab {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.8rem;
+        flex: 1;
+        text-align: center;
+      }
+
+      .modal-body {
+        padding: 1rem;
+      }
+
+      .modal-footer {
+        padding: 1rem;
+        position: sticky;
+        bottom: 0;
+        background: white;
+        z-index: 10;
+      }
+
+      /* Form inputs — larger touch targets */
+      .form-select,
+      .form-input,
+      .form-textarea {
+        padding: 0.875rem;
+        font-size: 1rem;
+      }
+
+      .time-select {
+        padding: 0.875rem;
+        font-size: 1.1rem;
+      }
+
+      .btn {
+        padding: 0.875rem 1.25rem;
+        font-size: 1rem;
+        min-height: 48px;
+      }
+
+      /* Tables — scrollable */
+      .daily-totals-table,
+      .projects-table {
+        font-size: 0.75rem;
+      }
+
+      .daily-totals-table th,
+      .daily-totals-table td,
+      .projects-table th,
+      .projects-table td {
+        padding: 0.5rem;
+      }
+    }
+
+    /* Extra small phones */
+    @media (max-width: 380px) {
+      .header {
+        padding: 0.375rem 0.5rem;
+      }
+
+      .view-btn {
+        padding: 0.4rem 0.25rem;
+        font-size: 0.7rem;
+      }
+
+      .container {
+        padding: 0.5rem;
+        padding-bottom: 5.5rem;
+      }
+
+      .util-container {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-btn {
+        padding: 0.4rem 0.5rem;
+        font-size: 0.75rem;
+      }
+    }
+
+    /* ClickUp doc link in modal */
+    .clickup-doc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1rem;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 0.375rem;
+      color: #0369a1;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s;
+      width: 100%;
+    }
+
+    .clickup-doc-link:hover {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(3, 105, 161, 0.1);
+    }
+  </style>
+<style>
+  .imageye-selected {
+    outline: 2px solid black !important;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5) !important;
+  }
+</style><style id="claude-agent-animation-styles">
+      @keyframes claude-pulse {
+        0% {
+          box-shadow: 
+            inset 0 0 10px rgba(217, 119, 87, 0.5),
+            inset 0 0 20px rgba(217, 119, 87, 0.3),
+            inset 0 0 30px rgba(217, 119, 87, 0.1);
+        }
+        50% {
+          box-shadow: 
+            inset 0 0 15px rgba(217, 119, 87, 0.7),
+            inset 0 0 25px rgba(217, 119, 87, 0.5),
+            inset 0 0 35px rgba(217, 119, 87, 0.2);
+        }
+        100% {
+          box-shadow: 
+            inset 0 0 10px rgba(217, 119, 87, 0.5),
+            inset 0 0 20px rgba(217, 119, 87, 0.3),
+            inset 0 0 30px rgba(217, 119, 87, 0.1);
+        }
+      }
+    .signin-overlay {
+      display: none; position: fixed; inset: 0; z-index: 3000;
+      background: var(--primary-dark); align-items: center; justify-content: center; padding: 1.5rem;
+    }
+    .signin-overlay.active { display: flex; }
+    .signin-card {
+      background: white; border-radius: 0.75rem; padding: 2rem 1.75rem; max-width: 360px; width: 100%;
+      text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .signin-logo { max-width: 180px; height: auto; margin: 0 auto 1rem; display: block; border-radius: 0.375rem; }
+    .signin-title { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem; }
+    .signin-text { font-size: 0.9rem; color: var(--text-secondary); margin: 0 0 1.25rem; line-height: 1.4; }
+    .signin-btn { display: flex; justify-content: center; min-height: 44px; }
+    .signin-msg { color: var(--error); font-size: 0.85rem; margin: 1rem 0 0; min-height: 1em; }
+    .user-chip { color: #cbd5e1; font-size: 0.8rem; white-space: nowrap; }
+    .header-btn.signout-btn { background: transparent; border: 1px solid #475569; color: #cbd5e1; }
+    .modal.read-only .modal-tab:not(.active) { display: none; }
+    </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="clickup-chrome-ext_installed">
+  <div class="signin-overlay" id="signinOverlay">
+    <div class="signin-card">
+      <img class="signin-logo" id="signinLogo" alt="Spoke Building &amp; Interiors">
+      <div class="signin-title">Labour Schedule</div>
+      <p class="signin-text">Sign in with your Spoke Google account (@spokebi.com.au). You'll stay signed in on this device for 30 days.</p>
+      <div id="signinBtn" class="signin-btn"></div>
+      <p class="signin-msg" id="signinMsg"></p>
+    </div>
+  </div>
+  <div class="header">
+    <div class="header-left">
+      <div class="header-logo">
+        <img src="data:image/jpeg;base64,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" alt="Spoke Building &amp; Interiors">
+      </div>
+      <div class="header-subtitle">Labour Schedule</div>
+    </div>
+    <div class="header-controls">
+      <div class="view-toggle">
+        <button class="view-btn" data-view="day">Day</button>
+        <button class="view-btn active" data-view="week">Week</button>
+        <button class="view-btn" data-view="month">Month</button>
+        <button class="view-btn" data-view="summary">Summary</button>
+      </div>
+      <button class="header-btn" id="refreshBtn">🔄 Refresh</button>
+      <span class="user-chip" id="userChip" style="display:none"></span>
+      <button class="header-btn signout-btn" id="signOutBtn" style="display:none">Sign out</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="hint">💡 Click empty space to add. Click a block to edit/delete. Hold &amp; drag a block to duplicate it to another day.</div>
+
+    <!-- Week View -->
+    <div id="weekView" class="view-container active">
+      <div class="week-header">
+        <div class="week-nav">
+          <button class="nav-btn" id="prevWeekBtn">← Previous</button>
+          <div class="week-range" id="weekRange">Mar 30 – Apr 3</div>
+          <button class="nav-btn" id="nextWeekBtn">Next →</button>
+        </div>
+      </div>
+      <div class="week-grid">
+        <div class="week-grid-header" id="weekGridHeader"><div class="week-grid-header-cell"></div>
+            <div class="week-grid-header-cell  ">
+              <strong>Mon</strong>
+              <span class="date-label">Mar 30</span>
+              
+            </div>
+          
+            <div class="week-grid-header-cell  ">
+              <strong>Tue</strong>
+              <span class="date-label">Mar 31</span>
+              
+            </div>
+          
+            <div class="week-grid-header-cell  ">
+              <strong>Wed</strong>
+              <span class="date-label">Apr 1</span>
+              
+            </div>
+          
+            <div class="week-grid-header-cell today ">
+              <strong>Thu</strong>
+              <span class="date-label">Apr 2</span>
+              
+            </div>
+          
+            <div class="week-grid-header-cell  holiday">
+              <strong>Fri</strong>
+              <span class="date-label">Apr 3</span>
+              <span class="holiday-name">Good Friday</span>
+            </div>
+          </div>
+        <div class="week-grid-time-labels" id="weekTimeLabels" style="display: grid; grid-template-columns: 140px repeat(6, 1fr);"><div style="background: #f8fafc; border-right: 1px solid var(--border-color);"></div>
+              <div class="week-time-labels">
+                <span>6am</span><span>8am</span><span>10am</span><span>12pm</span><span>2pm</span>
+              </div>
+            
+              <div class="week-time-labels">
+                <span>6am</span><span>8am</span><span>10am</span><span>12pm</span><span>2pm</span>
+              </div>
+            
+              <div class="week-time-labels">
+                <span>6am</span><span>8am</span><span>10am</span><span>12pm</span><span>2pm</span>
+              </div>
+            
+              <div class="week-time-labels">
+                <span>6am</span><span>8am</span><span>10am</span><span>12pm</span><span>2pm</span>
+              </div>
+            
+              <div class="week-time-labels">
+                <span>6am</span><span>8am</span><span>10am</span><span>12pm</span><span>2pm</span>
+              </div>
+            </div>
+        <div class="week-grid-body" id="weekGridBody">
+            <!-- Dynamic content rendered by renderWeekView() -->
+          </div>
+      </div>
+      <div class="mobile-day-view" id="mobileDayView"></div>
+    </div>
+
+    <!-- Day View -->
+    <div id="dayView" class="view-container">
+      <div class="week-header">
+        <div class="week-nav">
+          <button class="nav-btn" id="prevDayBtn">← Previous Day</button>
+          <div class="day-date" id="dayDate"></div>
+          <button class="nav-btn" id="nextDayBtn">Next Day →</button>
+        </div>
+      </div>
+      <div class="day-grid" id="dayGrid"></div>
+      <div class="mobile-day-view" id="mobileDayViewSingle"></div>
+    </div>
+
+    <!-- Month View -->
+    <div id="monthView" class="view-container">
+      <div class="week-header">
+        <div class="week-nav">
+          <button class="nav-btn" id="prevMonthBtn">← Previous</button>
+          <div class="month-range" id="monthRange"></div>
+          <button class="nav-btn" id="nextMonthBtn">Next →</button>
+        </div>
+      </div>
+      <div class="month-grid" id="monthGrid"></div>
+      <div class="mobile-day-view" id="mobileMonthView"></div>
+    </div>
+
+    <!-- Summary View -->
+    <div id="summaryView" class="view-container">
+      <div class="week-header">
+        <div class="week-nav">
+          <button class="nav-btn" id="prevSummaryBtn">← Previous</button>
+          <div class="summary-range" id="summaryRange"></div>
+          <button class="nav-btn" id="nextSummaryBtn">Next →</button>
+        </div>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-grid-header" id="summaryGridHeader"></div>
+        <div class="summary-grid-body" id="summaryGridBody"></div>
+      </div>
+      <div class="mobile-summary" id="mobileSummary"></div>
+      <div class="summary-enhanced" id="summaryEnhanced"></div>
+    </div>
+
+    <!-- Legend (moved to bottom) -->
+    <div class="legend" id="legend">
+        <div class="legend-title">Projects</div>
+        <div class="legend-items">
+        <div class="legend-item">
+          <div class="legend-color" style="background: #0d7377"></div>
+          <span>250820 BOZMIK – Jillaby Mezzanine</span>
+        </div>
+      
+        <div class="legend-item">
+          <div class="legend-color" style="background: #c43e00"></div>
+          <span>240207 Coastal Physio – Extend Rehab</span>
+        </div>
+      
+        <div class="legend-item">
+          <div class="legend-color" style="background: #5b21b6"></div>
+          <span>250522 Karuah Commercial Space</span>
+        </div>
+      
+        <div class="legend-item">
+          <div class="legend-color" style="background: #0369a1"></div>
+          <span>SBI Office Renovation</span>
+        </div>
+      
+        <div class="legend-item">
+          <div class="legend-color" style="background: #15803d"></div>
+          <span>251012 Fenwicks Marina – Breakout Room</span>
+        </div>
+      
+        <div class="legend-item">
+          <div class="legend-color" style="background: #b45309"></div>
+          <span>251020 Pasta Emilia</span>
+        </div>
+      
+        <div class="legend-item">
+          <div class="legend-color" style="background: #1d4ed8"></div>
+          <span>251206 Sunshine Kebabs East Maitland</span>
+        </div>
+      
+        <div class="legend-item">
+          <div class="legend-color" style="background: #4d7c0f"></div>
+          <span>251213 Mingara Club – Office Fitout</span>
+        </div>
+      
+        <div class="legend-item">
+          <div class="legend-color" style="background: #be123c"></div>
+          <span>251215 Nepean Power – Partition</span>
+        </div>
+      
+        <div class="legend-item">
+          <div class="legend-color" style="background: #0e7490"></div>
+          <span>251210 Erina Sawmill – Office Fitout</span>
+        </div>
+      
+        <div class="legend-item">
+          <div class="legend-color" style="background: #7e22ce"></div>
+          <span>260210 Display Cabinet – Kevin Adolphus</span>
+        </div>
+      
+        <div class="legend-item">
+          <div class="legend-color" style="background: #a16207"></div>
+          <span>260226 Miguel San Roman – Storage</span>
+        </div>
+      
+        <div class="legend-item">
+          <div class="legend-color" style="background: #047857"></div>
+          <span>260304 Lakehaven Post Office</span>
+        </div>
+      
+        <div class="legend-item">
+          <div class="legend-color" style="background: #6d28d9"></div>
+          <span>260129 Endo Water Damage</span>
+        </div>
+      </div>
+      </div>
+  </div>
+
+  <!-- Mobile day tabs -->
+  <div class="mobile-day-tabs" id="mobileDayTabs"></div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Edit Allocation</div>
+        <button class="modal-close" id="modalCloseBtn">×</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="project">📁 Project</button>
+        <button class="modal-tab" data-tab="service">🔧 Service</button>
+        <button class="modal-tab" data-tab="admin">📋 Admin</button>
+        <button class="modal-tab" data-tab="leave">🏖 Leave</button>
+      </div>
+      <div class="modal-body">
+        <div id="projectTab" class="modal-tab-content active">
+          <div class="form-group">
+            <label class="form-label">Project</label>
+            <select class="form-select" id="projectSelect"><option value="">Select a project...</option><option value="250820 BOZMIK – Jillaby Mezzanine">250820 BOZMIK – Jillaby Mezzanine</option><option value="240207 Coastal Physio – Extend Rehab">240207 Coastal Physio – Extend Rehab</option><option value="250522 Karuah Commercial Space">250522 Karuah Commercial Space</option><option value="SBI Office Renovation">SBI Office Renovation</option><option value="251012 Fenwicks Marina – Breakout Room">251012 Fenwicks Marina – Breakout Room</option><option value="251020 Pasta Emilia">251020 Pasta Emilia</option><option value="251206 Sunshine Kebabs East Maitland">251206 Sunshine Kebabs East Maitland</option><option value="251213 Mingara Club – Office Fitout">251213 Mingara Club – Office Fitout</option><option value="251215 Nepean Power – Partition">251215 Nepean Power – Partition</option><option value="251210 Erina Sawmill – Office Fitout">251210 Erina Sawmill – Office Fitout</option><option value="260210 Display Cabinet – Kevin Adolphus">260210 Display Cabinet – Kevin Adolphus</option><option value="260226 Miguel San Roman – Storage">260226 Miguel San Roman – Storage</option><option value="260304 Lakehaven Post Office">260304 Lakehaven Post Office</option><option value="260129 Endo Water Damage">260129 Endo Water Damage</option></select>
+            <div id="projectManualContainer" style="display: none; margin-top: 0.75rem;">
+              <label class="form-label">Client – Job Name</label>
+              <input type="text" class="form-input" id="projectManual" placeholder="e.g. ABC Corp – Office Fitout">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phase/Task (optional)</label>
+            <input type="text" class="form-input" id="projectPhase" placeholder="e.g. Site install, Manufacturing...">
+          </div>
+          <div class="form-group" id="clickupDocLinkContainer" style="display: none;">
+            <a id="clickupDocLink" href="#" target="_blank" rel="noopener noreferrer" class="clickup-doc-link">
+              <span style="font-size: 1rem;">📄</span>
+              <span>View Construction Site Docs in ClickUp</span>
+              <span style="margin-left: auto; font-size: 0.75rem; opacity: 0.7;">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div id="serviceTab" class="modal-tab-content">
+          <div class="form-group">
+            <label class="form-label">Service Task</label>
+            <select class="form-select" id="serviceSelect">
+              <option value="">Select a service task...</option>
+            </select>
+          </div>
+          <div class="form-group" id="serviceTaskLinkContainer" style="display: none;">
+            <a id="serviceTaskLink" href="#" target="_blank" rel="noopener noreferrer" class="clickup-doc-link">
+              <span style="font-size: 1rem;">🔧</span>
+              <span>View Service Task in ClickUp</span>
+              <span style="margin-left: auto; font-size: 0.75rem; opacity: 0.7;">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div id="adminTab" class="modal-tab-content">
+          <div class="form-group">
+            <label class="form-label">Admin Type</label>
+            <select class="form-select" id="adminSelect">
+              <option value="">Select admin type...</option>
+              <option value="Office/Admin">Office/Admin</option>
+              <option value="Quotes &amp; Estimating">Quotes &amp; Estimating</option>
+              <option value="Procurement">Procurement</option>
+              <option value="Design/Drafting">Design/Drafting</option>
+              <option value="Client Meetings">Client Meetings</option>
+              <option value="Travel">Travel</option>
+              <option value="Training">Training</option>
+              <option value="Workshop/Yard">Workshop/Yard</option>
+              <option value="Other Admin">Other Admin</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="leaveTab" class="modal-tab-content">
+          <div class="form-group">
+            <label class="form-label">Leave Type</label>
+            <select class="form-select" id="leaveSelect">
+              <option value="">Select leave type...</option>
+              <option value="Annual Leave">Annual Leave</option>
+              <option value="Sick Leave">Sick Leave</option>
+              <option value="Public Holiday">Public Holiday</option>
+              <option value="RDO">RDO</option>
+              <option value="Unpaid Leave">Unpaid Leave</option>
+              <option value="Personal/Carer's Leave">Personal/Carer's Leave</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Note (optional)</label>
+          <textarea class="form-textarea" id="allocationNote" placeholder="Add any notes..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Time</label>
+          <div class="time-select-row">
+            <div class="time-select-group">
+              <label class="time-select-label">Start</label>
+              <select class="time-select" id="startTimeSelect"></select>
+            </div>
+            <span class="time-select-arrow">→</span>
+            <div class="time-select-group">
+              <label class="time-select-label">End</label>
+              <select class="time-select" id="endTimeSelect"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="time-preview" id="timePreview"></div>
+        <div class="overlap-warning" id="overlapWarning" style="display:none;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+        <button class="btn btn-danger" id="modalDeleteBtn" style="display: block;">Delete</button>
+        <button class="btn btn-primary" id="modalSaveBtn">Allocate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // Configuration
+    let TEAM = [
+      {id: "cooper", name: "Cooper", apprentice: false, tafeDay: null, weeklyCapacity: 50},
+      {id: "david", name: "David", apprentice: false, tafeDay: null, weeklyCapacity: 50},
+      {id: "erik", name: "Erik", apprentice: true, tafeDay: 0, weeklyCapacity: 42},
+      {id: "jackson", name: "Jackson", apprentice: true, tafeDay: 1, weeklyCapacity: 42},
+    ];
+
+    const DEFAULT_PROJECTS = [
+      "250820 BOZMIK – Jillaby Mezzanine",
+      "240207 Coastal Physio – Extend Rehab",
+      "250522 Karuah Commercial Space",
+      "SBI Office Renovation",
+      "251012 Fenwicks Marina – Breakout Room",
+      "251020 Pasta Emilia",
+      "251206 Sunshine Kebabs East Maitland",
+      "251213 Mingara Club – Office Fitout",
+      "251215 Nepean Power – Partition",
+      "251210 Erina Sawmill – Office Fitout",
+      "260210 Display Cabinet – Kevin Adolphus",
+      "260226 Miguel San Roman – Storage",
+      "260304 Lakehaven Post Office",
+      "260129 Endo Water Damage"
+    ];
+
+    let PROJECTS = [...DEFAULT_PROJECTS];
+
+    // NSW Public Holidays
+    const NSW_HOLIDAYS = {
+      "2025-01-01": "New Year's Day",
+      "2025-01-27": "Australia Day",
+      "2025-04-18": "Good Friday",
+      "2025-04-19": "Easter Saturday",
+      "2025-04-20": "Easter Sunday",
+      "2025-04-21": "Easter Monday",
+      "2025-04-25": "ANZAC Day",
+      "2025-06-09": "King's Birthday",
+      "2025-10-06": "Labour Day",
+      "2025-12-25": "Christmas Day",
+      "2025-12-26": "Boxing Day",
+      "2026-01-01": "New Year's Day",
+      "2026-01-26": "Australia Day",
+      "2026-10-05": "Labour Day",
+      "2026-04-03": "Good Friday",
+      "2026-04-04": "Easter Saturday",
+      "2026-04-05": "Easter Sunday",
+      "2026-04-06": "Easter Monday",
+      "2026-04-25": "ANZAC Day",
+      "2026-06-08": "King's Birthday",
+      "2026-12-25": "Christmas Day",
+      "2026-12-28": "Boxing Day (observed)",
+      "2027-01-01": "New Year's Day",
+      "2027-01-26": "Australia Day",
+      "2027-10-04": "Labour Day",
+      "2027-03-26": "Good Friday",
+      "2027-03-27": "Easter Saturday",
+      "2027-03-28": "Easter Sunday",
+      "2027-03-29": "Easter Monday",
+      "2027-04-26": "ANZAC Day (observed)",
+      "2027-06-14": "King's Birthday",
+      "2027-12-25": "Christmas Day",
+      "2027-12-27": "Boxing Day (observed)"
+    };
+
+    function getHoliday(dateStr) {
+      return NSW_HOLIDAYS[dateStr] || null;
+    }
+
+    const NSW_TAFE_HOLIDAYS = [
+      {start: "2026-01-01", end: "2026-02-01", label: "Summer Break"},
+      {start: "2026-04-06", end: "2026-04-17", label: "Autumn Break"},
+      {start: "2026-06-29", end: "2026-07-10", label: "Winter Break"},
+      {start: "2026-09-21", end: "2026-10-02", label: "Spring Break"},
+      {start: "2026-12-14", end: "2026-12-31", label: "Summer Break"},
+    ];
+
+    function isTafeHoliday(dateStr) {
+      return NSW_TAFE_HOLIDAYS.some(h => dateStr >= h.start && dateStr <= h.end);
+    }
+
+    function isTafeDay(person, dateStr) {
+      if (!person.apprentice || person.tafeDay === null || person.tafeDay === undefined) return false;
+      const date = new Date(dateStr + 'T00:00:00');
+      const dayOfWeek = date.getDay(); // 0=Sun, 1=Mon...
+      const adjustedDay = dayOfWeek - 1; // Convert to 0=Mon, 1=Tue...
+      if (adjustedDay !== person.tafeDay) return false;
+      return !isTafeHoliday(dateStr);
+    }
+
+    function getEffectiveCapacity(person, weekDates) {
+      if (!person.apprentice || person.tafeDay === null || person.tafeDay === undefined) return person.weeklyCapacity || 50;
+      // Check if this week's TAFE day falls on a TAFE holiday
+      const tafeDate = weekDates.find(d => {
+        const date = new Date(d);
+        const dayOfWeek = date.getDay();
+        const adjustedDay = dayOfWeek - 1;
+        return adjustedDay === person.tafeDay;
+      });
+      if (tafeDate && isTafeHoliday(formatDate(tafeDate))) {
+        // TAFE holiday this week - apprentice gets extra day
+        return (person.weeklyCapacity || 42) + 10;
+      }
+      return person.weeklyCapacity || 42;
+    }
+
+    const PROJECT_COLORS = [
+      "#0077b6", "#d62828", "#2d6a4f", "#e85d04", "#5a189a",
+      "#006d77", "#c9184a", "#3a86ff", "#7b2d26", "#0a9396",
+      "#9b2226", "#ee6c4d", "#1b4332", "#023e8a", "#b5179e"
+    ];
+
+    const TIME_SLOTS = ["6am", "8am", "10am", "12pm", "2pm"];
+    const SLOT_HOURS = 2;
+
+    // Supabase config (allocations storage)
+    // People sign in with their Spoke Google account. The sched-signin function checks the Google
+    // token and starts a 30-day session; every lab_* function checks that session, and only the
+    // editors (Chadd, Cooper and Gail) can change anything. The publishable key alone can't read or change anything.
+    const SUPABASE_URL = "https://qocnejikjshiaxisutqg.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_cl5xZQRnumEqsJvYLX84FA_VLOq3ZvI";
+    const SB_RPC = SUPABASE_URL + "/rest/v1/rpc/";
+    const SIGNIN_URL = SUPABASE_URL + "/functions/v1/sched-signin";
+    const GOOGLE_CLIENT_ID = "121882726405-n69mueebluqors4u98io0ohs682p83mn.apps.googleusercontent.com";
+    const SESSION_KEY = "sbi-scheduler-session";
+    const VIEW_ONLY_MSG = "View only. Chadd, Cooper or Gail can change the schedule.";
+    let SESSION = null;
+    let ME = null;
+    let CAN_EDIT = false;
+
+    const SB_HEADERS = {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json"
+    };
+
+    function readSession() { try { return localStorage.getItem(SESSION_KEY); } catch (e) { return null; } }
+    function saveSession(t) { try { localStorage.setItem(SESSION_KEY, t); } catch (e) {} }
+    function clearSession() {
+      try { localStorage.removeItem(SESSION_KEY); localStorage.removeItem("sbi-scheduler-code"); } catch (e) {}
+      SESSION = null;
+    }
+
+    // Coming back from Google: the sign-in function puts the session (or an error) in the URL fragment.
+    function takeSignInResult() {
+      const h = new URLSearchParams(location.hash.slice(1));
+      const err = h.get("signin_error");
+      if (h.get("s")) saveSession(h.get("s"));
+      if (h.has("s") || h.has("signin_error")) {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+      return err;
+    }
+
+    function showSignIn(message) {
+      const logo = document.querySelector(".header-logo img");
+      if (logo) document.getElementById("signinLogo").src = logo.src;
+      document.getElementById("signinMsg").textContent = message || "";
+      document.getElementById("signinOverlay").classList.add("active");
+      const draw = () => {
+        if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(draw, 200); return; }
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          ux_mode: "redirect",
+          login_uri: SIGNIN_URL,
+          hd: "spokebi.com.au",
+          auto_select: false
+        });
+        google.accounts.id.renderButton(document.getElementById("signinBtn"),
+          { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill", width: 260 });
+      };
+      draw();
+    }
+
+    function applyAccess() {
+      const name = (ME || "").split("@")[0];
+      const chip = document.getElementById("userChip");
+      chip.textContent = name.charAt(0).toUpperCase() + name.slice(1) + (CAN_EDIT ? "" : " · view only");
+      chip.style.display = "";
+      document.getElementById("signOutBtn").style.display = "";
+      if (!CAN_EDIT) {
+        const hint = document.querySelector(".hint");
+        if (hint) hint.textContent = "👀 " + VIEW_ONLY_MSG;
+      }
+    }
+
+    // Runs before anything loads. Shows the sign-in screen when there's no valid session.
+    async function ensureSession() {
+      const err = takeSignInResult();
+      SESSION = readSession();
+      if (SESSION) {
+        try {
+          const me = await rpc("lab_me", {}, true);
+          ME = me.email;
+          CAN_EDIT = !!me.can_edit;
+          applyAccess();
+          return;
+        } catch (e) {
+          if (!e.signedOut) { showToast("Couldn't reach the schedule: " + e.message, "error"); return; }
+        }
+      }
+      showSignIn(err || "");
+      await new Promise(() => {}); // the page reloads after Google sends them back
+    }
+
+    async function signOut() {
+      try {
+        await fetch(SB_RPC + "lab_signout", { method: "POST", headers: SB_HEADERS, body: JSON.stringify({ p_session: SESSION }) });
+      } catch (e) {}
+      clearSession();
+      try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+      location.reload();
+    }
+
+    async function rpc(name, args, quiet) {
+      if (!SESSION) { const e = new Error("not signed in"); e.signedOut = true; throw e; }
+      const res = await fetch(SB_RPC + name, {
+        method: "POST",
+        headers: SB_HEADERS,
+        body: JSON.stringify(Object.assign({ p_session: SESSION }, args || {}))
+      });
+      if (res.status === 401 || res.status === 403) {
+        clearSession();
+        if (!quiet) showSignIn("Your sign-in has ended. Sign in again.");
+        const e = new Error("not signed in"); e.signedOut = true; throw e;
+      }
+      if (!res.ok) {
+        let msg = "error " + res.status;
+        try { msg = (await res.json()).message || msg; } catch (e) {}
+        throw new Error(msg);
+      }
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    // Viewers can open a booking to read it, but nothing in the form can be changed.
+    function setModalReadOnly(ro) {
+      const overlay = document.getElementById("modalOverlay");
+      overlay.querySelector(".modal").classList.toggle("read-only", ro);
+      overlay.querySelectorAll(".modal-body input, .modal-body select, .modal-body textarea")
+        .forEach(el => { el.disabled = ro; });
+      document.getElementById("modalSaveBtn").style.display = ro ? "none" : "";
+      if (ro) {
+        document.getElementById("modalDeleteBtn").style.display = "none";
+        document.getElementById("modalTitle").textContent = "Booking details";
+        document.getElementById("modalCancelBtn").textContent = "Close";
+      } else {
+        document.getElementById("modalCancelBtn").textContent = "Cancel";
+      }
+    }
+
+    // State
+    let allocations = [];
+    let currentView = "week";
+    let currentDate = new Date(new Date().toLocaleString('en-US', {timeZone: 'Australia/Sydney'}));
+    let editingKey = null;
+    let pendingAllocation = null;
+    let mobileDayIndex = 0;
+
+    // ClickUp Construction Site Docs (page 2) URL mapping
+    const CLICKUP_DOC_URLS = {
+      "250820 BOZMIK – Jillaby Mezzanine": "https://app.clickup.com/36601479/v/dc/12wzm7-619356/12wzm7-265496",
+      "240207 Coastal Physio – Extend Rehab": "https://app.clickup.com/36601479/v/dc/12wzm7-532816/12wzm7-234056",
+      "250522 Karuah Commercial Space": "https://app.clickup.com/36601479/v/dc/12wzm7-527716/12wzm7-232276",
+      "251012 Fenwicks Marina – Breakout Room": "https://app.clickup.com/36601479/v/dc/12wzm7-636056/12wzm7-268256",
+      "251020 Pasta Emilia": "https://app.clickup.com/36601479/v/dc/12wzm7-638456/12wzm7-268596",
+      "251206 Sunshine Kebabs East Maitland": "https://app.clickup.com/36601479/v/dc/12wzm7-649076/12wzm7-270656",
+      "251213 Mingara Club – Office Fitout": "https://app.clickup.com/36601479/v/dc/12wzm7-650736/12wzm7-271276",
+      "251215 Nepean Power – Partition": "https://app.clickup.com/36601479/v/dc/12wzm7-663256/12wzm7-273696",
+      "251210 Erina Sawmill – Office Fitout": "https://app.clickup.com/36601479/v/dc/12wzm7-666276/12wzm7-274296",
+      "260210 Display Cabinet – Kevin Adolphus": "https://app.clickup.com/36601479/v/dc/12wzm7-694816/12wzm7-283396",
+      "260226 Miguel San Roman – Storage": "https://app.clickup.com/36601479/v/dc/12wzm7-699256/12wzm7-284036",
+      "260304 Lakehaven Post Office": "https://app.clickup.com/36601479/v/dc/12wzm7-700556/12wzm7-284236",
+      "260129 Endo Water Damage": "https://app.clickup.com/36601479/v/dc/12wzm7-703676/12wzm7-285116"
+    };
+
+    function getClickUpDocUrl(projectName) {
+      return CLICKUP_DOC_URLS[projectName] || null;
+    }
+
+    function updateClickUpDocLink(projectName) {
+      const container = document.getElementById('clickupDocLinkContainer');
+      const link = document.getElementById('clickupDocLink');
+      const url = getClickUpDocUrl(projectName);
+      if (url && container && link) {
+        link.href = url;
+        container.style.display = 'block';
+      } else if (container) {
+        container.style.display = 'none';
+      }
+    }
+
+    // Service Work task URL mapping (populated live from ClickUp API)
+    const SERVICE_TASK_URLS = {};
+
+    function updateServiceTaskLink(taskName) {
+      const container = document.getElementById('serviceTaskLinkContainer');
+      const link = document.getElementById('serviceTaskLink');
+      const url = SERVICE_TASK_URLS[taskName] || null;
+      if (url && container && link) {
+        link.href = url;
+        container.style.display = 'block';
+      } else if (container) {
+        container.style.display = 'none';
+      }
+    }
+
+    // Debounce helper
+    function debounce(func, wait) {
+      let timeout;
+      return function executedFunction(...args) {
+        const later = () => {
+          clearTimeout(timeout);
+          func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+      };
+    }
+
+    // Mobile detection
+    function isMobile() {
+      return window.innerWidth <= 768;
+    }
+
+    // Load team members from Supabase
+    async function loadTeam() {
+      try {
+        const data = await rpc("lab_team");
+        if (Array.isArray(data) && data.length > 0) {
+          TEAM = data.map(row => ({
+            id: row.id,
+            name: row.name,
+            apprentice: row.apprentice || false,
+            tafeDay: row.tafe_day !== null && row.tafe_day !== undefined ? row.tafe_day : null,
+            weeklyCapacity: row.weekly_capacity || 50,
+            sortOrder: row.sort_order || 0
+          }));
+        }
+      } catch (error) {
+        console.error("Error loading team from Supabase:", error);
+        // Keep default TEAM array as fallback
+      }
+    }
+
+    async function saveTeamMember(member) {
+      const row = {
+        id: member.id,
+        name: member.name,
+        apprentice: member.apprentice,
+        tafe_day: member.tafeDay,
+        weekly_capacity: member.weeklyCapacity,
+        sort_order: member.sortOrder || TEAM.indexOf(member),
+        updated_at: new Date().toISOString()
+      };
+      await rpc("lab_team_put", {p_row: row});
+    }
+
+    async function deleteTeamMember(id) {
+      await rpc("lab_team_del", {p_id: id});
+    }
+
+    // Load projects from Supabase (synced from ClickUp)
+    async function loadProjects() {
+      try {
+        const data = await rpc("lab_projects");
+        if (Array.isArray(data) && data.length > 0) {
+          PROJECTS = data.map(r => r.name).sort();
+        } else {
+          PROJECTS = [...DEFAULT_PROJECTS];
+        }
+      } catch (error) {
+        console.error("Error loading projects:", error);
+        PROJECTS = [...DEFAULT_PROJECTS];
+      }
+
+      // Populate the project select dropdown
+      const select = document.getElementById('projectSelect');
+      select.innerHTML = '<option value="">Select a project...</option>' +
+        PROJECTS.map(p => `<option value="${p}">${p}</option>`).join('');
+    }
+
+    async function loadServiceTasks() {
+      try {
+        const data = await rpc("lab_services");
+        if (Array.isArray(data) && data.length > 0) {
+          Object.keys(SERVICE_TASK_URLS).forEach(k => delete SERVICE_TASK_URLS[k]);
+          data.forEach(t => {
+            SERVICE_TASK_URLS[t.name] = t.clickup_task_url || ("https://app.clickup.com/t/" + t.clickup_task_id);
+          });
+          const select = document.getElementById('serviceSelect');
+          select.innerHTML = '<option value="">Select a service task...</option>' +
+            data.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+        }
+      } catch (error) {
+        console.error("Error loading service tasks:", error);
+      }
+    }
+
+    // Supabase REST API calls (schedule allocation CRUD)
+    async function loadAllocations(dateFrom, dateTo) {
+      showLoading(true);
+      try {
+        const from = formatDate(dateFrom);
+        const to = formatDate(dateTo);
+        const data = await rpc("lab_allocs", {p_from: from, p_to: to});
+        // Map snake_case from DB to camelCase used in frontend
+        allocations = (Array.isArray(data) ? data : []).map(row => ({
+          key: row.key,
+          date: row.date,
+          person: row.person,
+          startSlot: parseInt(row.start_slot, 10) || 0,
+          hours: parseFloat(row.hours) || 2,
+          label: row.label || "",
+          type: row.type || "project",
+          phase: row.phase || "",
+          note: row.note || "",
+          updatedAt: row.updated_at
+        }));
+      } catch (error) {
+        showToast("Failed to load allocations", "error");
+        console.error(error);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    async function saveAllocation(allocation) {
+      showLoading(true);
+      try {
+        // Map camelCase to snake_case for DB
+        const row = {
+          key: allocation.key,
+          date: allocation.date,
+          person: allocation.person,
+          start_slot: allocation.startSlot,
+          hours: allocation.hours,
+          label: allocation.label,
+          type: allocation.type,
+          phase: allocation.phase,
+          note: allocation.note,
+          updated_at: allocation.updatedAt || new Date().toISOString()
+        };
+        await rpc("lab_alloc_put", {p_row: row});
+        showToast("Allocation saved", "success");
+        await refreshData();
+      } catch (error) {
+        showToast("Failed to save: " + (error.message || "unknown error"), "error");
+        console.error(error);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    async function deleteAllocation(key) {
+      showLoading(true);
+      try {
+        await rpc("lab_alloc_del", {p_key: key});
+        showToast("Allocation deleted", "success");
+        await refreshData();
+      } catch (error) {
+        showToast("Failed to delete allocation", "error");
+        console.error(error);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // Helper functions
+    function getWeekDates(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(d.setDate(diff));
+      const dates = [];
+      for (let i = 0; i < 6; i++) { // Mon-Sat
+        const date = new Date(monday);
+        date.setDate(date.getDate() + i);
+        dates.push(date);
+      }
+      return dates;
+    }
+
+    function formatDate(date) {
+      if (typeof date === 'string') return date;
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateDisplay(date) {
+      if (typeof date === 'string') date = new Date(date + 'T00:00:00');
+      return date.toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
+    }
+
+    function formatDay(date) {
+      if (typeof date === 'string') date = new Date(date + 'T00:00:00');
+      return date.toLocaleDateString('en-US', {weekday: 'short'});
+    }
+
+    function formatFullDate(date) {
+      if (typeof date === 'string') date = new Date(date + 'T00:00:00');
+      return date.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'});
+    }
+
+    function formatMonthYear(date) {
+      return date.toLocaleDateString('en-US', {month: 'long', year: 'numeric'});
+    }
+
+    function isToday(date) {
+      const today = new Date(new Date().toLocaleString('en-US', {timeZone: 'Australia/Sydney'}));
+      return formatDate(date) === formatDate(today);
+    }
+
+    function getProjectColor(projectName) {
+      // Try exact match first
+      let index = PROJECTS.indexOf(projectName);
+      if (index >= 0) return PROJECT_COLORS[index % PROJECT_COLORS.length];
+      // Fuzzy match on project number prefix (e.g. "251012")
+      const prefix = (projectName || '').match(/^\d{6}/);
+      if (prefix) {
+        index = PROJECTS.findIndex(p => p.startsWith(prefix[0]));
+        if (index >= 0) return PROJECT_COLORS[index % PROJECT_COLORS.length];
+      }
+      return "#94a3b8";
+    }
+
+    function getHoursForAllocation(startSlot, hours) {
+      const slots = [];
+      for (let i = startSlot; i < startSlot + (hours / SLOT_HOURS); i++) {
+        if (i < TIME_SLOTS.length) slots.push(TIME_SLOTS[i]);
+      }
+      return slots;
+    }
+
+    const LUNCH_DEDUCTION = 0.5; // 30-min lunch break per working day
+
+    function getPersonWeeklyHours(person, weekDates) {
+      let totalHours = 0;
+      let workDays = 0;
+      weekDates.forEach(d => {
+        const dayHours = allocations.filter(a => a.person === person && a.date === formatDate(d)).reduce((sum, a) => sum + a.hours, 0);
+        if (dayHours > 0) {
+          totalHours += dayHours;
+          workDays++;
+        }
+      });
+      return Math.max(0, totalHours - (workDays * LUNCH_DEDUCTION));
+    }
+
+    function getDayAllocations(person, date) {
+      return allocations.filter(a =>
+        a.person === person && a.date === formatDate(date)
+      ).sort((a, b) => a.startSlot - b.startSlot);
+    }
+
+    // UI: Toast
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      const icons = {success: '✓', error: '✕', info: 'ℹ'};
+      toast.innerHTML = `
+        <div class="toast-icon">${icons[type]}</div>
+        <div class="toast-text">${message}</div>
+        <button class="toast-close">&times;</button>
+      `;
+      container.appendChild(toast);
+
+      const closeBtn = toast.querySelector('.toast-close');
+      closeBtn.addEventListener('click', () => toast.remove());
+
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // UI: Loading
+    function showLoading(show) {
+      document.getElementById('loadingOverlay').classList.toggle('active', show);
+    }
+
+    // UI: Legend
+    function renderLegend() {
+      const legend = document.getElementById('legend');
+      const items = PROJECTS.map((p, i) => `
+        <div class="legend-item">
+          <div class="legend-color" style="background: ${PROJECT_COLORS[i % PROJECT_COLORS.length]}"></div>
+          <span>${p}</span>
+        </div>
+      `).join('');
+      legend.innerHTML = `
+        <div class="legend-title">Projects</div>
+        <div class="legend-items">${items}</div>
+      `;
+    }
+
+    // UI: Modal
+    function openModal(person, date, startSlot, editKey = null) {
+      if (!CAN_EDIT && !editKey) { showToast(VIEW_ONLY_MSG, "info"); return; }
+      const modal = document.getElementById('modalOverlay');
+      pendingAllocation = {person, date, startSlot};
+      editingKey = editKey;
+
+      // startSlot is already set in pendingAllocation from the click position
+
+      if (editKey) {
+        const existing = allocations.find(a => a.key === editKey);
+        if (existing) {
+          document.getElementById('allocationNote').value = existing.note || '';
+
+          // Restore start/end time from existing allocation
+          pendingAllocation.startSlot = existing.startSlot;
+          const existStart = 6 + (existing.startSlot || 0);
+          const existEnd = existStart + existing.hours;
+          populateTimeSelects(existStart, existEnd);
+
+          if (existing.type === 'project') {
+            document.querySelector('[data-tab="project"]').click();
+            const idx = PROJECTS.indexOf(existing.label);
+            if (idx >= 0) {
+              document.getElementById('projectSelect').value = existing.label;
+              document.getElementById('projectManualContainer').style.display = 'none';
+            } else {
+              document.getElementById('projectSelect').value = '';
+              document.getElementById('projectManual').value = existing.label;
+              document.getElementById('projectManualContainer').style.display = 'block';
+            }
+            if (existing.phase) {
+              document.getElementById('projectPhase').value = existing.phase;
+            }
+            updateClickUpDocLink(existing.label);
+          } else if (existing.type === 'service') {
+            document.querySelector('[data-tab="service"]').click();
+            document.getElementById('serviceSelect').value = existing.label;
+            updateServiceTaskLink(existing.label);
+          } else if (existing.type === 'admin') {
+            document.querySelector('[data-tab="admin"]').click();
+            document.getElementById('adminSelect').value = existing.label;
+          } else if (existing.type === 'leave') {
+            document.querySelector('[data-tab="leave"]').click();
+            document.getElementById('leaveSelect').value = existing.label;
+          }
+          document.getElementById('modalTitle').textContent = 'Edit Allocation';
+          document.getElementById('modalDeleteBtn').style.display = 'block';
+        }
+      } else {
+        document.getElementById('modalTitle').textContent = 'Add Allocation';
+        document.getElementById('modalDeleteBtn').style.display = 'none';
+        document.getElementById('projectSelect').value = '';
+        document.getElementById('serviceSelect').value = '';
+        document.getElementById('adminSelect').value = '';
+        document.getElementById('leaveSelect').value = '';
+        document.getElementById('allocationNote').value = '';
+        document.getElementById('projectPhase').value = '';
+        document.getElementById('projectManualContainer').style.display = 'none';
+        updateClickUpDocLink('');
+        updateServiceTaskLink('');
+        document.querySelector('[data-tab="project"]').click();
+        // Populate time selects from click position
+        const clickStart = 6 + (startSlot || 0);
+        // Round to nearest half hour
+        const roundedStart = Math.round(clickStart * 2) / 2;
+        const clampedStart = Math.max(5, Math.min(roundedStart, 17.5));
+        const defaultEnd = Math.min(clampedStart + 8, 18);
+        populateTimeSelects(clampedStart, defaultEnd);
+      }
+
+      updateTimePreview();
+      checkOverlap();
+      setModalReadOnly(!CAN_EDIT);
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('active');
+      pendingAllocation = null;
+      editingKey = null;
+    }
+
+    // Time helper: format decimal hour to display string (e.g. 7.5 → "7:30am")
+    function formatHour(h) {
+      const hour = Math.floor(h);
+      const min = Math.round((h - hour) * 60);
+      const suffix = hour < 12 ? 'am' : 'pm';
+      const display = hour === 0 ? 12 : (hour > 12 ? hour - 12 : hour);
+      return min === 0 ? `${display}${suffix}` : `${display}:${min.toString().padStart(2,'0')}${suffix}`;
+    }
+
+    // Generate time options from 5am to 6pm in 30-min steps
+    function getTimeOptions() {
+      const opts = [];
+      for (let h = 5; h <= 18; h += 0.5) {
+        opts.push({ value: h, label: formatHour(h) });
+      }
+      return opts;
+    }
+
+    function populateTimeSelects(startVal, endVal) {
+      const startSel = document.getElementById('startTimeSelect');
+      const endSel = document.getElementById('endTimeSelect');
+      const opts = getTimeOptions();
+
+      startSel.innerHTML = opts.map(o =>
+        `<option value="${o.value}" ${o.value === startVal ? 'selected' : ''}>${o.label}</option>`
+      ).join('');
+
+      // End options: only times after start
+      const endOpts = opts.filter(o => o.value > startVal);
+      endSel.innerHTML = endOpts.map(o =>
+        `<option value="${o.value}" ${o.value === endVal ? 'selected' : ''}>${o.label}</option>`
+      ).join('');
+
+      // If endVal isn't in the filtered list, select the first available
+      if (!endOpts.find(o => o.value === endVal)) {
+        endSel.value = endOpts.length ? endOpts[0].value : startVal + 1;
+      }
+    }
+
+    function updateTimePreview() {
+      const startHour = parseFloat(document.getElementById('startTimeSelect').value);
+      const endHour = parseFloat(document.getElementById('endTimeSelect').value);
+      const duration = endHour - startHour;
+      const durationHrs = Math.floor(duration);
+      const durationMins = Math.round((duration - durationHrs) * 60);
+      const durationStr = durationMins > 0 ? `${durationHrs}h ${durationMins}m` : `${durationHrs}h`;
+
+      const preview = document.getElementById('timePreview');
+      preview.innerHTML = `<strong>${formatHour(startHour)} → ${formatHour(endHour)}</strong> &nbsp; <span style="color: var(--info); font-weight: 700;">${durationStr}</span> <span style="color: var(--text-secondary); font-size: 0.8em;">(30min lunch deducted from daily total)</span>`;
+    }
+
+    function checkOverlap() {
+      if (!pendingAllocation) return;
+      const warning = document.getElementById('overlapWarning');
+      const startHour = parseFloat(document.getElementById('startTimeSelect').value);
+      const endHour = parseFloat(document.getElementById('endTimeSelect').value);
+      const newStart = startHour - 6; // convert to startSlot basis
+      const newEnd = newStart + (endHour - startHour);
+
+      const dayAllocs = allocations.filter(a =>
+        a.person === pendingAllocation.person &&
+        a.date === pendingAllocation.date &&
+        a.key !== editingKey
+      );
+
+      const overlaps = dayAllocs.filter(a => {
+        const aStart = a.startSlot || 0;
+        const aEnd = aStart + a.hours;
+        return !(newEnd <= aStart || newStart >= aEnd);
+      });
+
+      if (overlaps.length > 0) {
+        const msgs = overlaps.map(a => {
+          const s = formatHour(6 + (a.startSlot || 0));
+          const e = formatHour(6 + (a.startSlot || 0) + a.hours);
+          return `${a.label} (${s}–${e})`;
+        });
+        warning.innerHTML = `⚠ Overlaps with: ${msgs.join(', ')}`;
+        warning.style.display = 'block';
+      } else {
+        warning.style.display = 'none';
+      }
+    }
+
+    // Rendering functions
+    function renderMobileWeekView() {
+      const weekDates = getWeekDates(currentDate);
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      const html = weekDates.map(dateObj => {
+        const dateStr = formatDate(dateObj);
+        const hol = getHoliday(dateStr);
+        const isToday = dateStr === todayStr;
+
+        // Build per-person rows for this day
+        const personRows = TEAM.map(person => {
+          const dayAllocs = getDayAllocations(person.id, dateStr);
+          const tafeDay = isTafeDay(person, dateStr);
+          if (dayAllocs.length === 0 && !tafeDay) return '';
+
+          const totalPersonHours = dayAllocs.reduce((s, a) => s + a.hours, 0);
+          const tafePillHtml = tafeDay && dayAllocs.length === 0 ? `<div style="width: 80%; min-width: 0; padding: 3px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; background: #3b82f6; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box;">TAFE</div>` : '';
+          const pillsHtml = (tafeDay && dayAllocs.length === 0 ? tafePillHtml : '') + dayAllocs.map(a => {
+            const color = a.type === 'project' ? getProjectColor(a.label) : (a.type === 'service' ? '#f97316' : (a.type === 'admin' ? '#ef4444' : (a.type === 'leave' ? '#eab308' : (a.type === 'tafe' ? '#3b82f6' : '#94a3b8'))));
+            const widthPct = (a.hours / 10) * 100; // 10h = full width
+            const shortLabel = a.label.length > 18 ? a.label.substring(0, 18) + '...' : a.label;
+            return `<div style="width: ${widthPct}%; min-width: 0; padding: 3px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; ${a.type === 'project' ? 'background: color-mix(in srgb, ' + color + ' 18%, white 82%); color: ' + color + '; border: 2px solid ' + color : 'background: ' + color + '; color: white;'}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box;">${shortLabel} ${a.hours}h</div>`;
+          }).join('');
+
+          return `
+            <div style="display: flex; gap: 0.375rem; align-items: flex-start; padding: 0.125rem 0;">
+              <div style="font-weight: 600; font-size: 0.7rem; color: var(--text-secondary); min-width: 48px; flex-shrink: 0; padding-top: 3px;">${person.name}</div>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">${pillsHtml}</div>
+            </div>
+          `;
+        }).filter(r => r).join('');
+
+        let rawTotal = 0;
+        let workingPeople = 0;
+        TEAM.forEach(p => { const h = getDayAllocations(p.id, dateStr).reduce((s, a) => s + a.hours, 0); rawTotal += h; if (h > 0) workingPeople++; });
+        const totalHours = Math.max(0, rawTotal - (workingPeople * LUNCH_DEDUCTION));
+
+        return `
+          <div class="mobile-week-day" data-date="${dateStr}" style="background: white; border-radius: 0.5rem; margin-bottom: 0.5rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: pointer; ${isToday ? 'border-left: 4px solid var(--primary-dark);' : ''} ${hol ? 'background: rgba(239,68,68,0.04);' : ''}">
+            <div style="padding: 0.5rem 0.75rem; ${personRows ? 'border-bottom: 1px solid var(--border-color);' : ''}">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <span style="font-weight: 700; font-size: 0.9rem;">${formatDay(dateStr)}</span>
+                  <span style="font-size: 0.8rem; color: var(--text-secondary); margin-left: 0.25rem;">${formatDateDisplay(dateStr)}</span>
+                  ${hol ? `<span style="font-size: 0.65rem; color: #be123c; font-weight: 600; margin-left: 0.375rem;">${hol}</span>` : ''}
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;">${totalHours > 0 ? totalHours + 'h' : ''}</div>
+              </div>
+            </div>
+            ${personRows ? `<div style="padding: 0.375rem 0.75rem;">${personRows}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('mobileDayView').innerHTML = html;
+    }
+
+    function renderMobileDayTabs() {
+      const weekDates = getWeekDates(currentDate);
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const html = weekDates.map((date, idx) => {
+        const isActive = idx === mobileDayIndex;
+        const isToday = date === todayStr;
+        return `
+          <button class="mobile-day-tab ${isActive ? 'active' : ''} ${isToday ? 'today-tab' : ''}" data-index="${idx}">
+            <div style="font-weight: 700; font-size: 0.8rem;">${formatDay(date)}</div>
+            <div style="font-size: 0.65rem;">${formatDateDisplay(date)}</div>
+          </button>
+        `;
+      }).join('');
+      document.getElementById('mobileDayTabs').innerHTML = html;
+    }
+
+    function renderEnhancedSummaryView(weekDates) {
+      const container = document.getElementById('summaryEnhanced');
+
+      // Section 1: Utilisation
+      let utilizationHtml = '<div class="util-container">';
+      TEAM.forEach(person => {
+        const hours = getPersonWeeklyHours(person.id, weekDates);
+        const capacity = getEffectiveCapacity(person, weekDates);
+        const percentage = Math.round((hours / capacity) * 100);
+        let color = '#ef4444';
+        if (percentage >= 80) color = '#10b981';
+        else if (percentage >= 50) color = '#f59e0b';
+        const unallocated = capacity - hours;
+        utilizationHtml += `
+          <div class="util-card">
+            <div class="util-label">${person.name}</div>
+            <div class="util-bar-track"><div class="util-bar-fill" style="width: ${Math.max(percentage, 8)}%; background: ${color};">${hours}/${capacity}h</div></div>
+            <div class="util-percent" style="color: ${color};">${percentage}%</div>
+            ${percentage < 100 ? `<div style="font-size:0.7rem; color:#ef4444; font-weight:600;">${unallocated}h unallocated</div>` : ''}
+          </div>
+        `;
+      });
+      utilizationHtml += '</div>';
+
+      // Section 2: Project hours breakdown
+      const projectMap = {};
+      allocations.forEach(a => {
+        if (a.type === 'project' && weekDates.some(d => formatDate(d) === a.date)) {
+          if (!projectMap[a.label]) projectMap[a.label] = 0;
+          projectMap[a.label] += a.hours;
+        }
+      });
+
+      let projectHtml = '<table class="projects-table"><tr><th>Project</th>';
+      weekDates.forEach(d => {
+        const isToday_ = isToday(d);
+        projectHtml += `<th class="${isToday_ ? 'today' : ''}">${formatDay(d)}</th>`;
+      });
+      projectHtml += '<th>Total</th></tr>';
+
+      Object.keys(projectMap).sort().forEach(proj => {
+        projectHtml += `<tr><td><strong>${proj}</strong></td>`;
+        weekDates.forEach(d => {
+          const dayProjects = allocations.filter(a => a.type === 'project' && a.label === proj && a.date === formatDate(d));
+          const hours = dayProjects.reduce((sum, a) => sum + a.hours, 0);
+          projectHtml += `<td>${hours > 0 ? hours + 'h' : '-'}</td>`;
+        });
+        const total = projectMap[proj];
+        projectHtml += `<td><strong>${total}h</strong></td></tr>`;
+      });
+      projectHtml += '</table>';
+
+      if (Object.keys(projectMap).length === 0) {
+        projectHtml = '<p style="color: var(--text-secondary); font-size: 0.875rem;">No project allocations this week</p>';
+      }
+
+      // Section 3: Daily totals
+      let dailyHtml = '<table class="daily-totals-table"><tr><th>Person</th>';
+      weekDates.forEach(d => {
+        const isToday_ = isToday(d);
+        dailyHtml += `<th class="${isToday_ ? 'today' : ''}">${formatDay(d)} ${formatDateDisplay(d)}</th>`;
+      });
+      dailyHtml += '</tr>';
+
+      TEAM.forEach(person => {
+        dailyHtml += `<tr><td><strong>${person.name}</strong></td>`;
+        weekDates.forEach(d => {
+          const dayAllocs = getDayAllocations(person.id, d);
+          const hoursHtml = dayAllocs.length > 0
+            ? dayAllocs.map(a => `<span style="font-size:0.7rem;">${a.label} ${a.hours}h</span>`).join('<br>')
+            : '-';
+          dailyHtml += `<td>${hoursHtml}</td>`;
+        });
+        dailyHtml += '</tr>';
+      });
+
+      dailyHtml += '<tr class="daily-total-row"><td>Daily Total</td>';
+      let weekGrandTotal = 0;
+      weekDates.forEach(d => {
+        let dayRawTotal = 0;
+        let dayWorkingPeople = 0;
+        TEAM.forEach(p => {
+          const personDayHours = getDayAllocations(p.id, d).reduce((s, a) => s + a.hours, 0);
+          dayRawTotal += personDayHours;
+          if (personDayHours > 0) dayWorkingPeople++;
+        });
+        const dayTotal = Math.max(0, dayRawTotal - (dayWorkingPeople * LUNCH_DEDUCTION));
+        weekGrandTotal += dayTotal;
+        dailyHtml += `<td>${dayTotal}h</td>`;
+      });
+      dailyHtml += '</tr></table>';
+      dailyHtml += `<div style="text-align:right; font-weight:700; font-size:0.95rem; margin-top:0.5rem; color:var(--text-primary);">Week Grand Total: ${weekGrandTotal}h</div>`;
+
+      // Section 4: Team Settings
+      const TAFE_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      let teamSettingsHtml = `<table class="projects-table">
+        <tr><th>Name</th><th>Apprentice</th><th>TAFE Day</th><th>Capacity</th><th>Actions</th></tr>`;
+      TEAM.forEach((person, idx) => {
+        teamSettingsHtml += `<tr>
+          <td><strong>${person.name}</strong></td>
+          <td><input type="checkbox" data-team-idx="${idx}" class="team-apprentice-cb" ${person.apprentice ? 'checked' : ''} /></td>
+          <td><select data-team-idx="${idx}" class="team-tafe-select" ${!person.apprentice ? 'disabled' : ''} style="padding:4px 8px; border-radius:4px; border:1px solid var(--border-color); ${!person.apprentice ? 'opacity:0.4;' : ''}">
+            <option value="">-</option>
+            ${TAFE_DAYS.map((day, di) => `<option value="${di}" ${person.tafeDay === di ? 'selected' : ''}>${day}</option>`).join('')}
+          </select></td>
+          <td>${person.weeklyCapacity || 50}h</td>
+          <td><button class="btn btn-danger team-remove-btn" data-team-id="${person.id}" style="padding:4px 10px; font-size:0.75rem;">Remove</button></td>
+        </tr>`;
+      });
+      teamSettingsHtml += `</table>
+        <div style="display:flex; gap:0.5rem; align-items:center; margin-top:0.75rem;">
+          <input type="text" id="newTeamMemberName" placeholder="New member name" style="padding:6px 10px; border:1px solid var(--border-color); border-radius:4px; font-size:0.875rem;" />
+          <button class="btn btn-primary" id="addTeamMemberBtn" style="padding:6px 14px; font-size:0.875rem;">Add</button>
+        </div>`;
+
+      const mobile = isMobile();
+      container.innerHTML = `
+        ${mobile ? '' : `<div class="summary-section">
+          <div class="summary-section-title">Team Utilisation</div>
+          ${utilizationHtml}
+        </div>`}
+        <div class="summary-section">
+          <div class="summary-section-title">Project Hours Breakdown</div>
+          ${projectHtml}
+        </div>
+        <div class="summary-section">
+          <div class="summary-section-title">Daily Grid</div>
+          ${dailyHtml}
+        </div>
+        ${CAN_EDIT ? `<div class="summary-section">
+          <div class="summary-section-title">Team Settings</div>
+          ${teamSettingsHtml}
+        </div>` : ''}
+      `;
+      container.style.display = 'block';
+
+      // Team Settings event listeners
+      container.querySelectorAll('.team-apprentice-cb').forEach(cb => {
+        cb.addEventListener('change', async (e) => {
+          const idx = parseInt(e.target.dataset.teamIdx);
+          const person = TEAM[idx];
+          person.apprentice = e.target.checked;
+          person.weeklyCapacity = person.apprentice ? 42 : 50;
+          if (!person.apprentice) person.tafeDay = null;
+          await saveTeamMember(person);
+          renderEnhancedSummaryView(weekDates);
+        });
+      });
+
+      container.querySelectorAll('.team-tafe-select').forEach(sel => {
+        sel.addEventListener('change', async (e) => {
+          const idx = parseInt(e.target.dataset.teamIdx);
+          const person = TEAM[idx];
+          person.tafeDay = e.target.value !== '' ? parseInt(e.target.value) : null;
+          await saveTeamMember(person);
+          renderEnhancedSummaryView(weekDates);
+        });
+      });
+
+      container.querySelectorAll('.team-remove-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const id = e.target.dataset.teamId;
+          const person = TEAM.find(p => p.id === id);
+          if (!confirm(`Remove ${person ? person.name : id} from the team?`)) return;
+          await deleteTeamMember(id);
+          TEAM = TEAM.filter(p => p.id !== id);
+          renderEnhancedSummaryView(weekDates);
+          await renderWeekView();
+        });
+      });
+
+      const addBtn = container.querySelector('#addTeamMemberBtn');
+      if (addBtn) {
+        addBtn.addEventListener('click', async () => {
+          const nameInput = container.querySelector('#newTeamMemberName');
+          const name = nameInput.value.trim();
+          if (!name) return;
+          const id = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (TEAM.some(p => p.id === id)) {
+            showToast('Team member already exists', 'error');
+            return;
+          }
+          const newMember = {id, name, apprentice: false, tafeDay: null, weeklyCapacity: 50, sortOrder: TEAM.length};
+          TEAM.push(newMember);
+          await saveTeamMember(newMember);
+          renderEnhancedSummaryView(weekDates);
+          await renderWeekView();
+        });
+      }
+    }
+
+    function renderMobileSummary(weekDates) {
+      const container = document.getElementById('mobileSummary');
+
+      let html = '<div style="display: flex; flex-direction: column; gap: 0.5rem;">';
+      TEAM.forEach(person => {
+        const hours = getPersonWeeklyHours(person.id, weekDates);
+        const capacity = getEffectiveCapacity(person, weekDates);
+        const percentage = Math.round((hours / capacity) * 100);
+        let color = '#ef4444';
+        if (percentage >= 80) color = '#10b981';
+        else if (percentage >= 50) color = '#f59e0b';
+        const unallocated = capacity - hours;
+
+        html += `
+          <div style="background: white; border-radius: 0.5rem; padding: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.375rem;">
+              <div style="font-weight: 700; font-size: 0.95rem;">${person.name}</div>
+              <div style="font-size: 0.85rem; font-weight: 700; color: ${color};">${percentage}%</div>
+            </div>
+            <div class="util-bar-track" style="height: 28px; border-radius: 6px;">
+              <div class="util-bar-fill" style="width: ${Math.min(percentage, 100)}%; background: ${color}; font-size: 0.8rem; border-radius: 6px;">${hours}h / ${capacity}h</div>
+            </div>
+            ${percentage < 100 ? `<div style="font-size: 0.75rem; color: #ef4444; font-weight: 600; margin-top: 0.25rem;">${unallocated}h unallocated</div>` : ''}
+          </div>
+        `;
+      });
+      html += '</div>';
+
+      container.innerHTML = html;
+    }
+
+    async function renderWeekView() {
+      const weekDates = getWeekDates(currentDate);
+      const dateFrom = new Date(weekDates[0]);
+      const dateTo = new Date(weekDates[5]);
+      dateTo.setDate(dateTo.getDate() + 1);
+
+      await loadAllocations(dateFrom, dateTo);
+
+      if (isMobile()) {
+        renderMobileWeekView();
+        renderMobileDayTabs();
+        renderMobileSummary(weekDates);
+      } else {
+        const headerRow = document.getElementById('weekGridHeader');
+        headerRow.innerHTML = '<div class="week-grid-header-cell"></div>' + weekDates.map(d => {
+          const isToday_ = isToday(d);
+          return `
+            <div class="week-grid-header-cell ${isToday_ ? 'today' : ''} ${getHoliday(formatDate(d)) ? 'holiday' : ''}">
+              <strong>${formatDay(d)}</strong>
+              <span class="date-label">${formatDateDisplay(d)}</span>
+              ${getHoliday(formatDate(d)) ? `<span class="holiday-name">${getHoliday(formatDate(d))}</span>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        // Time slot labels row
+        const timeLabelsRow = document.getElementById('weekTimeLabels');
+        if (timeLabelsRow) {
+          timeLabelsRow.style.gridTemplateColumns = '140px repeat(6, 1fr)';
+          timeLabelsRow.innerHTML = '<div style="background: #f8fafc; border-right: 1px solid var(--border-color);"></div>' +
+            weekDates.map(() => `
+              <div class="week-time-labels">
+                ${TIME_SLOTS.map(s => `<span>${s}</span>`).join('')}
+              </div>
+            `).join('');
+        }
+
+        const bodyRow = document.getElementById('weekGridBody');
+        bodyRow.innerHTML = TEAM.map(person => {
+          const weekHours = getPersonWeeklyHours(person.id, weekDates);
+          const capacity = getEffectiveCapacity(person, weekDates);
+          return `
+            <div class="week-row">
+              <div class="week-row-label">
+                <span class="person-name">${person.name}</span>
+                <span class="person-hours">${weekHours}/${capacity}h</span>
+              </div>
+              ${weekDates.map(d => {
+                const dayAllocations = getDayAllocations(person.id, d).sort((a, b) => a.startSlot - b.startSlot);
+                const MAX_DAY_HOURS = 10;
+                const cellContent = dayAllocations.map(a => {
+                  const color = a.type === 'project' ? getProjectColor(a.label) : (a.type === 'service' ? '#f97316' : (a.type === 'admin' ? '#94a3b8' : '#cbd5e1'));
+                  const widthPct = (a.hours / MAX_DAY_HOURS) * 100;
+                  const leftPct = ((a.startSlot || 0) / MAX_DAY_HOURS) * 100;
+                  return `
+                    <div class="allocation-pill ${a.type}" style="position: absolute; left: ${leftPct}%; width: ${widthPct}%; top: 4px; bottom: 4px; ${a.type === 'project' ? `color: ${color}` : ''}" data-key="${a.key}">
+                      <span class="pill-label">${a.label}</span>
+                      <span class="allocation-hours">${a.hours}h</span>
+                    </div>
+                  `;
+                }).join('');
+                const tafeDay = isTafeDay(person, formatDate(d));
+                const tafePill = tafeDay ? '<div class="allocation-pill tafe" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; display:flex; align-items:center; justify-content:center; font-size:1rem;"><span class="pill-label" style="text-align:center;">TAFE</span></div>' : '';
+                return `
+                  <div class="week-cell ${isToday(d) ? 'today' : ''} ${getHoliday(formatDate(d)) ? 'holiday' : ''}" data-person="${person.id}" data-date="${formatDate(d)}" data-slot="0" style="position: relative;">
+                    ${tafeDay && dayAllocations.length === 0 ? tafePill : cellContent}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('weekRange').textContent =
+        `${formatDateDisplay(weekDates[0])} – ${formatDateDisplay(weekDates[5])}`;
+    }
+
+    function renderMobileDayViewSingle(dateObj) {
+      const selectedDate = formatDate(dateObj);
+      const hol = getHoliday(selectedDate);
+
+      const html = `
+        <div style="background: white; border-radius: 0.75rem; margin-bottom: 0.75rem; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06);">
+          <div style="display: flex; flex-direction: column;">
+            ${TEAM.map(person => {
+              const dayAllocs = getDayAllocations(person.id, selectedDate);
+              const tafeDay = isTafeDay(person, selectedDate);
+              const totalHours = dayAllocs.reduce((sum, a) => sum + a.hours, 0);
+              const allocsHtml = (tafeDay && dayAllocs.length === 0 ? `
+                  <div class="allocation-pill tafe" style="flex-direction: row; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; padding: 0.625rem 0.75rem; font-size: 0.9rem; background: #3b82f6; color: white;">
+                    <div style="flex: 1; min-width: 0;">
+                      <span class="pill-label" style="font-size: 0.9rem;">TAFE</span>
+                    </div>
+                  </div>
+                ` : '') + dayAllocs.map(a => {
+                const color = a.type === 'project' ? getProjectColor(a.label) : (a.type === 'service' ? '#f97316' : (a.type === 'admin' ? '#94a3b8' : '#cbd5e1'));
+                return `
+                  <div class="allocation-pill ${a.type}" style="flex-direction: row; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; padding: 0.625rem 0.75rem; font-size: 0.9rem; ${a.type === 'project' ? 'color: ' + color : ''}" data-key="${a.key}">
+                    <div style="flex: 1; min-width: 0;">
+                      <span class="pill-label" style="font-size: 0.9rem;">${a.label}</span>
+                      ${a.note ? `<div style="font-size: 0.75rem; opacity: 0.7; font-style: italic; margin-top: 2px; white-space: normal; word-break: break-word;">${a.note}</div>` : ''}
+                    </div>
+                    <span class="allocation-hours" style="font-size: 0.95rem; margin-left: 0.5rem;">${a.hours}h</span>
+                  </div>
+                `;
+              }).join('');
+              const hasContent = dayAllocs.length > 0 || tafeDay;
+              return `
+                <div style="border-bottom: 1px solid var(--border-color); padding: 0.75rem;" data-person="${person.id}" data-date="${selectedDate}">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <div style="font-weight: 700; font-size: 0.95rem;">${person.name}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;">${totalHours}h</div>
+                  </div>
+                  <div style="display: flex; gap: 0.5rem; align-items: stretch;">
+                    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.375rem;">
+                      ${hasContent ? allocsHtml : '<div style="color: var(--text-secondary); font-size: 0.85rem; padding: 0.5rem 0;">No allocations</div>'}
+                    </div>
+                    <button class="mobile-add-btn" onclick="openModal('${person.id}', '${selectedDate}', 0)" style="padding: 0.375rem 0.5rem; border: 2px dashed var(--border-color); border-radius: 0.375rem; background: transparent; color: var(--text-secondary); font-size: 0.7rem; font-weight: 600; cursor: pointer; min-width: 36px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">+</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('mobileDayViewSingle').innerHTML = html;
+    }
+
+    function renderDayView() {
+      const selectedDate = currentDate;
+
+      // Update day header (needed for both mobile and desktop)
+      const holiday = getHoliday(formatDate(selectedDate));
+      document.getElementById('dayDate').innerHTML = formatFullDate(selectedDate) + (holiday ? ` <span style="color: #be123c; font-size: 0.85rem; font-weight: 600; margin-left: 0.5rem;">— ${holiday}</span>` : '');
+
+      if (isMobile()) {
+        renderMobileDayViewSingle(selectedDate);
+        return;
+      }
+
+      // Build a map: person -> slot -> allocation that STARTS at this slot
+      const startMap = {};
+      // Build a map: person -> slot -> allocation that SPANS this slot (for blocking)
+      const spanMap = {};
+      TEAM.forEach(person => {
+        startMap[person.id] = {};
+        spanMap[person.id] = {};
+        getDayAllocations(person.id, selectedDate).forEach(a => {
+          startMap[person.id][a.startSlot] = a;
+          const slotsSpanned = Math.ceil(a.hours / SLOT_HOURS);
+          for (let i = a.startSlot; i < a.startSlot + slotsSpanned; i++) {
+            spanMap[person.id][i] = a;
+          }
+        });
+      });
+
+      const dayGrid = document.getElementById('dayGrid');
+      dayGrid.innerHTML = `
+        <div class="day-grid-header" style="grid-template-columns: 80px 1fr;">
+          <div class="day-time-slot" style="padding: 0.75rem 1rem; display: flex; align-items: end;">Time</div>
+          <div style="display: grid; grid-template-columns: repeat(${TEAM.length}, 1fr);">
+            ${TEAM.map(person => `
+              <div style="padding: 0.75rem 0.5rem; font-weight: 600; font-size: 0.875rem; text-align: center; color: var(--text-primary); border-bottom: 3px solid var(--info);">
+                ${person.name}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        ${TIME_SLOTS.map((slot, slotIdx) => {
+          const slotContent = TEAM.map(person => {
+            const startsHere = startMap[person.id][slotIdx];
+            const spansHere = spanMap[person.id][slotIdx];
+
+            if (startsHere) {
+              // This allocation starts at this slot — render the pill spanning multiple rows
+              const rowSpan = Math.ceil(startsHere.hours / SLOT_HOURS);
+              const color = startsHere.type === 'project' ? getProjectColor(startsHere.label) : (startsHere.type === 'service' ? '#f97316' : (startsHere.type === 'admin' ? '#94a3b8' : '#cbd5e1'));
+              const noteHtml = startsHere.note ? `<span class="pill-note">${startsHere.note}</span>` : '';
+              const heightCalc = rowSpan > 1 ? `height: calc(${rowSpan * 100}% + ${(rowSpan - 1) * 1}px); position: absolute; left: 0; right: 0; top: 0; z-index: 2;` : '';
+              return `
+                <div class="day-grid-cell" data-person="${person.id}" data-date="${formatDate(selectedDate)}" data-slot="${slotIdx}" style="${rowSpan > 1 ? 'position: relative; overflow: visible;' : ''}">
+                  <div class="allocation-pill day-pill ${startsHere.type}" style="${heightCalc} ${startsHere.type === 'project' ? `color: ${color}` : ''}" data-key="${startsHere.key}">
+                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                      <span class="pill-label" style="flex: 1;">${startsHere.label}</span>
+                      <span class="allocation-hours">${startsHere.hours}h</span>
+                    </div>
+                    ${noteHtml}
+                  </div>
+                </div>
+              `;
+            } else if (spansHere) {
+              // This slot is covered by an allocation that started earlier — empty cell (pill covers it visually)
+              return `<div class="day-grid-cell" data-person="${person.id}" data-date="${formatDate(selectedDate)}" data-slot="${slotIdx}" style="pointer-events: none;"></div>`;
+            } else {
+              // Empty slot
+              return `<div class="day-grid-cell" data-person="${person.id}" data-date="${formatDate(selectedDate)}" data-slot="${slotIdx}"></div>`;
+            }
+          }).join('');
+
+          return `
+            <div class="day-grid-row">
+              <div class="day-grid-row-header">${slot}</div>
+              <div class="day-grid-cells" style="grid-template-columns: repeat(${TEAM.length}, 1fr);">
+                ${slotContent}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+
+    }
+
+    function renderMobileMonthView(weeks, month) {
+      let html = '';
+      weeks.forEach(week => {
+        html += `<div style="background: white; border-radius: 0.5rem; margin-bottom: 0.5rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">`;
+        week.forEach(date => {
+          const isOtherMonth = date.getMonth() !== month;
+          if (isOtherMonth) return;
+          const dateStr = formatDate(date);
+          const dayAllocs = allocations.filter(a => a.date === dateStr);
+          const hol = getHoliday(dateStr);
+          const today = isToday(date);
+          const peopleCount = new Set(dayAllocs.map(a => a.person)).size;
+          const totalHours = Math.max(0, dayAllocs.reduce((sum, a) => sum + a.hours, 0) - (peopleCount * LUNCH_DEDUCTION));
+
+          // Group by project for a compact summary
+          const projectSummary = {};
+          dayAllocs.forEach(a => {
+            if (!projectSummary[a.label]) projectSummary[a.label] = { type: a.type, hours: 0, count: 0 };
+            projectSummary[a.label].hours += a.hours;
+            projectSummary[a.label].count++;
+          });
+
+          const pillsHtml = Object.entries(projectSummary).map(([label, info]) => {
+            const color = info.type === 'project' ? getProjectColor(label) : (info.type === 'service' ? '#f97316' : (info.type === 'admin' ? '#ef4444' : '#eab308'));
+            return `<span style="display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 0.65rem; font-weight: 600; background: ${color}; color: white; white-space: nowrap; margin: 1px;">${info.count}x ${label.substring(0, 20)}${label.length > 20 ? '...' : ''}</span>`;
+          }).join('');
+
+          html += `
+            <div class="mobile-month-day" data-date="${dateStr}" style="padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--border-color); cursor: pointer; ${today ? 'background: rgba(30,41,59,0.06);' : ''} ${hol ? 'background: rgba(239,68,68,0.06);' : ''}">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <span style="font-weight: 700; font-size: 0.9rem;">${formatDay(date)} ${date.getDate()}</span>
+                  ${hol ? `<span style="font-size: 0.65rem; color: #be123c; font-weight: 600; margin-left: 0.5rem;">${hol}</span>` : ''}
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;">${totalHours > 0 ? totalHours + 'h / ' + peopleCount + ' people' : ''}</div>
+              </div>
+              ${pillsHtml ? `<div style="margin-top: 0.25rem; display: flex; flex-wrap: wrap; gap: 2px;">${pillsHtml}</div>` : ''}
+            </div>
+          `;
+        });
+        html += '</div>';
+      });
+
+      document.getElementById('mobileMonthView').innerHTML = html;
+    }
+
+    async function renderMonthView() {
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+
+      // Build month grid first to determine visible date range
+      const startDate = new Date(firstDay);
+      const dayOfWeek = startDate.getDay();
+      startDate.setDate(startDate.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
+
+      const weeks = [];
+      let current = new Date(startDate);
+      while (current <= lastDay || weeks.length < 4) {
+        const week = [];
+        for (let i = 0; i < 6; i++) { // Mon-Sat
+          week.push(new Date(current));
+          current.setDate(current.getDate() + 1);
+        }
+        current.setDate(current.getDate() + 1); // skip Sunday
+        weeks.push(week);
+        if (current > lastDay && weeks.length >= 4) break;
+      }
+
+      // Load allocations for the full visible range (including overflow days)
+      const visibleStart = weeks[0][0];
+      const visibleEnd = weeks[weeks.length - 1][5];
+      await loadAllocations(visibleStart, visibleEnd);
+
+      // Render header
+      const monthGrid = document.getElementById('monthGrid');
+      let html = '<div class="month-grid-header">';
+      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(day => {
+        html += `<div class="month-grid-header-cell">${day}</div>`;
+      });
+      html += '</div><div class="month-grid-body">';
+
+      // Render weeks
+      weeks.forEach(week => {
+        week.forEach(date => {
+          const isOtherMonth = date.getMonth() !== month;
+          const dateStr = formatDate(date);
+          const dayAllocs = allocations.filter(a => a.date === dateStr);
+
+          let allocsHtml = '';
+          dayAllocs.forEach(a => {
+            const color = a.type === 'project' ? getProjectColor(a.label) : (a.type === 'service' ? '#f97316' : (a.type === 'admin' ? '#94a3b8' : '#cbd5e1'));
+            const initials = a.person.charAt(0).toUpperCase();
+            allocsHtml += `<div class="month-bar" style="background: ${color}; color: white;" title="${a.person}: ${a.label} ${a.hours}h">${initials}: ${a.label} ${a.hours}h</div>`;
+          });
+
+          html += `
+            <div class="month-cell ${isOtherMonth ? 'other-month' : ''} ${isToday(date) ? 'today' : ''} ${getHoliday(dateStr) ? 'holiday' : ''}" data-date="${dateStr}">
+              <div class="month-date">${date.getDate()}${getHoliday(dateStr) ? `<span class="holiday-name" style="display: inline; margin-left: 4px;">${getHoliday(dateStr)}</span>` : ''}</div>
+              <div class="month-allocations">${allocsHtml}</div>
+            </div>
+          `;
+        });
+      });
+
+      html += '</div>';
+      monthGrid.innerHTML = html;
+
+      document.getElementById('monthRange').textContent = formatMonthYear(currentDate);
+
+      if (isMobile()) {
+        renderMobileMonthView(weeks, month);
+      }
+    }
+
+    async function renderSummaryView() {
+      const weekDates = getWeekDates(currentDate);
+      const dateFrom = new Date(weekDates[0]);
+      const dateTo = new Date(weekDates[5]);
+      dateTo.setDate(dateTo.getDate() + 1);
+
+      await loadAllocations(dateFrom, dateTo);
+
+      if (isMobile()) {
+        renderMobileSummary(weekDates);
+        renderEnhancedSummaryView(weekDates);
+        document.getElementById('summaryGridHeader').parentElement.style.display = 'none';
+        document.getElementById('summaryGridBody').parentElement.style.display = 'none';
+      } else {
+        const headerRow = document.getElementById('summaryGridHeader');
+        headerRow.innerHTML = '<div class="summary-grid-cell"></div>' + weekDates.map(d => {
+          const isToday_ = isToday(d);
+          const holiday = getHoliday(formatDate(d));
+          return `
+            <div class="summary-grid-cell ${isToday_ ? 'today' : ''} ${holiday ? 'holiday' : ''}">
+              <strong>${formatDay(d)}</strong>
+              <span class="date-label">${formatDateDisplay(d)}</span>
+              ${holiday ? `<span class="holiday-name">${holiday}</span>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        const bodyRow = document.getElementById('summaryGridBody');
+        bodyRow.innerHTML = TEAM.map(person => {
+          return `
+            <div class="summary-row">
+              <div class="summary-row-label">${person.name}</div>
+              ${weekDates.map(d => {
+                const dayAllocations = getDayAllocations(person.id, d);
+                const itemsHtml = dayAllocations.map(a => {
+                  const color = a.type === 'project' ? getProjectColor(a.label) : (a.type === 'service' ? '#f97316' : (a.type === 'admin' ? '#94a3b8' : '#cbd5e1'));
+                  return `
+                    <div class="summary-item ${a.type}" style="${a.type === 'project' ? `color: ${color}` : ''}" data-key="${a.key}">
+                      ${a.label}
+                    </div>
+                  `;
+                }).join('');
+                const holidaySummary = getHoliday(formatDate(d));
+                return `
+                  <div class="summary-cell ${holidaySummary ? 'holiday' : ''}" data-person="${person.id}" data-date="${formatDate(d)}" data-slot="0">
+                    ${itemsHtml}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }).join('');
+
+        renderEnhancedSummaryView(weekDates);
+      }
+
+      document.getElementById('summaryRange').textContent =
+        `${formatDateDisplay(weekDates[0])} – ${formatDateDisplay(weekDates[5])}`;
+    }
+
+    function renderCurrentView() {
+      document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
+      if (currentView === 'week') {
+        document.getElementById('weekView').classList.add('active');
+      } else if (currentView === 'day') {
+        document.getElementById('dayView').classList.add('active');
+      } else if (currentView === 'month') {
+        document.getElementById('monthView').classList.add('active');
+      } else if (currentView === 'summary') {
+        document.getElementById('summaryView').classList.add('active');
+      }
+    }
+
+    async function refreshData() {
+      if (currentView === 'week') await renderWeekView();
+      else if (currentView === 'day') {
+        const weekDates = getWeekDates(currentDate);
+        await loadAllocations(new Date(weekDates[0]), new Date(weekDates[5]));
+        renderDayView();
+      }
+      else if (currentView === 'month') await renderMonthView();
+      else if (currentView === 'summary') await renderSummaryView();
+    }
+
+    // Touch swipe for mobile
+    let touchStartX = 0;
+    document.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, {passive: true});
+
+    document.addEventListener('touchend', e => {
+      if (!isMobile() || currentView !== 'week') return;
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) < 50) return;
+      if (diff > 0) {
+        mobileDayIndex = Math.min(mobileDayIndex + 1, 5);
+      } else {
+        mobileDayIndex = Math.max(mobileDayIndex - 1, 0);
+      }
+      renderMobileWeekView();
+      renderMobileDayTabs();
+    }, {passive: true});
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('signOutBtn').addEventListener('click', signOut);
+      await ensureSession();
+      await loadTeam();
+      await loadProjects();
+      await loadServiceTasks();
+
+      // Restore saved view preference
+      const savedView = localStorage.getItem('sbi-scheduler-view');
+      if (savedView) {
+        currentView = savedView;
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === currentView));
+      }
+
+      renderLegend();
+      await renderWeekView();
+
+      // Project select dropdown
+      document.getElementById('projectSelect').addEventListener('change', (e) => {
+        const manual = document.getElementById('projectManualContainer');
+        if (e.target.value === '') {
+          manual.style.display = 'block';
+          document.getElementById('projectManual').value = '';
+        } else {
+          manual.style.display = 'none';
+        }
+        updateClickUpDocLink(e.target.value);
+      });
+
+      // Service task select dropdown
+      document.getElementById('serviceSelect').addEventListener('change', (e) => {
+        updateServiceTaskLink(e.target.value);
+      });
+
+      // View toggle
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          currentView = e.target.dataset.view;
+          localStorage.setItem('sbi-scheduler-view', currentView);
+          document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+          e.target.classList.add('active');
+          renderCurrentView();
+          refreshData();
+        });
+      });
+
+      // Navigation
+      document.getElementById('prevWeekBtn').addEventListener('click', () => {
+        currentDate.setDate(currentDate.getDate() - 7);
+        renderWeekView();
+      });
+      document.getElementById('nextWeekBtn').addEventListener('click', () => {
+        currentDate.setDate(currentDate.getDate() + 7);
+        renderWeekView();
+      });
+
+      document.getElementById('prevDayBtn').addEventListener('click', async () => {
+        currentDate.setDate(currentDate.getDate() - 1);
+        const d = new Date(currentDate);
+        const dEnd = new Date(d); dEnd.setDate(dEnd.getDate() + 1);
+        await loadAllocations(d, dEnd);
+        renderDayView();
+      });
+      document.getElementById('nextDayBtn').addEventListener('click', async () => {
+        currentDate.setDate(currentDate.getDate() + 1);
+        const d = new Date(currentDate);
+        const dEnd = new Date(d); dEnd.setDate(dEnd.getDate() + 1);
+        await loadAllocations(d, dEnd);
+        renderDayView();
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
+        renderMonthView();
+      });
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
+        renderMonthView();
+      });
+
+      document.getElementById('prevSummaryBtn').addEventListener('click', () => {
+        currentDate.setDate(currentDate.getDate() - 7);
+        renderSummaryView();
+      });
+      document.getElementById('nextSummaryBtn').addEventListener('click', () => {
+        currentDate.setDate(currentDate.getDate() + 7);
+        renderSummaryView();
+      });
+
+      // Month cell click
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.mobile-month-day')) {
+          const cell = e.target.closest('.mobile-month-day');
+          const dateStr = cell.dataset.date;
+          const [year, month, day] = dateStr.split('-');
+          currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+          currentView = 'week';
+          document.querySelectorAll('.view-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.view === 'week');
+          });
+          renderCurrentView();
+          renderWeekView();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.month-cell')) {
+          const cell = e.target.closest('.month-cell');
+          const dateStr = cell.dataset.date;
+          const [year, month, day] = dateStr.split('-');
+          currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+          currentView = 'week';
+          document.querySelectorAll('.view-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.view === 'week');
+          });
+          renderCurrentView();
+          renderWeekView();
+        }
+      });
+
+      // Mobile day tabs
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.mobile-day-tab')) {
+          const tab = e.target.closest('.mobile-day-tab');
+          mobileDayIndex = parseInt(tab.dataset.index);
+          renderMobileWeekView();
+          renderMobileDayTabs();
+        }
+      });
+
+      // Mobile week day tap — jump to Day view
+      document.addEventListener('click', (e) => {
+        if (!isMobile()) return;
+        const dayCard = e.target.closest('.mobile-week-day[data-date]');
+        if (dayCard) {
+          const dateStr = dayCard.dataset.date;
+          const [year, month, day] = dateStr.split('-');
+          currentDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+          currentView = 'day';
+          localStorage.setItem('sbi-scheduler-view', currentView);
+          document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'day'));
+          renderCurrentView();
+          refreshData();
+        }
+      });
+
+      // Mobile pill clicks — edit allocation (week view + day view)
+      document.addEventListener('click', (e) => {
+        if (!isMobile()) return;
+        const pill = e.target.closest('#mobileDayView .allocation-pill[data-key], #mobileDayViewSingle .allocation-pill[data-key]');
+        if (pill) {
+          const container = pill.closest('[data-person]');
+          if (container) {
+            openModal(container.dataset.person, container.dataset.date, 0, pill.dataset.key);
+          }
+        }
+      });
+
+      // Modal tabs
+      document.querySelectorAll('.modal-tab').forEach(tab => {
+        tab.addEventListener('click', (e) => {
+          document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+          e.target.classList.add('active');
+          document.querySelectorAll('.modal-tab-content').forEach(c => c.classList.remove('active'));
+          document.getElementById(e.target.dataset.tab + 'Tab').classList.add('active');
+        });
+      });
+
+      // Time select change listeners
+      document.getElementById('startTimeSelect').addEventListener('change', () => {
+        const startVal = parseFloat(document.getElementById('startTimeSelect').value);
+        const endSel = document.getElementById('endTimeSelect');
+        const currentEnd = parseFloat(endSel.value);
+        // Rebuild end options to only show times after start
+        const opts = getTimeOptions().filter(o => o.value > startVal);
+        endSel.innerHTML = opts.map(o =>
+          `<option value="${o.value}" ${o.value === currentEnd ? 'selected' : ''}>${o.label}</option>`
+        ).join('');
+        // If previous end is no longer valid, pick first available
+        if (currentEnd <= startVal && opts.length) {
+          endSel.value = opts[0].value;
+        }
+        updateTimePreview();
+        checkOverlap();
+      });
+
+      document.getElementById('endTimeSelect').addEventListener('change', () => {
+        updateTimePreview();
+        checkOverlap();
+      });
+
+      // Modal close
+      document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+      document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+
+      // Modal save
+      document.getElementById('modalSaveBtn').addEventListener('click', async () => {
+        const activeTab = document.querySelector('.modal-tab.active').dataset.tab;
+        let label = '';
+        let type = activeTab;
+
+        if (activeTab === 'project') {
+          label = document.getElementById('projectSelect').value || document.getElementById('projectManual').value;
+          if (!label) {
+            showToast('Please select or enter a project', 'error');
+            return;
+          }
+        } else if (activeTab === 'service') {
+          label = document.getElementById('serviceSelect').value;
+          if (!label) {
+            showToast('Please select a service task', 'error');
+            return;
+          }
+        } else if (activeTab === 'admin') {
+          label = document.getElementById('adminSelect').value;
+          if (!label) {
+            showToast('Please select an admin type', 'error');
+            return;
+          }
+        } else if (activeTab === 'leave') {
+          label = document.getElementById('leaveSelect').value;
+          if (!label) {
+            showToast('Please select a leave type', 'error');
+            return;
+          }
+        }
+
+        const startHourVal = parseFloat(document.getElementById('startTimeSelect').value);
+        const endHourVal = parseFloat(document.getElementById('endTimeSelect').value);
+        if (endHourVal <= startHourVal) {
+          showToast('End time must be after start time', 'error');
+          return;
+        }
+        const hours = endHourVal - startHourVal;
+        const selectedStartSlot = startHourVal - 6;
+        const phase = document.getElementById('projectPhase').value || '';
+        const note = document.getElementById('allocationNote').value || '';
+
+        const allocation = {
+          key: editingKey || `${pendingAllocation.person}-${pendingAllocation.date}-${selectedStartSlot}-${Date.now()}`,
+          date: pendingAllocation.date,
+          person: pendingAllocation.person,
+          startSlot: selectedStartSlot,
+          hours: hours,
+          label: label,
+          type: type,
+          phase: phase,
+          note: note,
+          updatedAt: new Date().toISOString()
+        };
+
+        await saveAllocation(allocation);
+        closeModal();
+      });
+
+      // Modal delete
+      document.getElementById('modalDeleteBtn').addEventListener('click', async () => {
+        if (editingKey && confirm('Are you sure you want to delete this allocation?')) {
+          await deleteAllocation(editingKey);
+          closeModal();
+        }
+      });
+
+      // Refresh button
+      document.getElementById('refreshBtn').addEventListener('click', refreshData);
+
+      // Drag-to-duplicate state
+      let dragState = null; // {key, pill, ghost, startX, startY, isDragging, holdTimer}
+      let justFinishedDrag = false; // Flag to prevent click after drag
+
+      function startDragWatch(e, pill) {
+        if (!CAN_EDIT) return;
+        const isTouch = e.type === 'touchstart';
+        const clientX = isTouch ? e.touches[0].clientX : e.clientX;
+        const clientY = isTouch ? e.touches[0].clientY : e.clientY;
+
+        dragState = {
+          key: pill.dataset.key,
+          pill: pill,
+          ghost: null,
+          startX: clientX,
+          startY: clientY,
+          isDragging: false,
+          holdTimer: setTimeout(() => {
+            if (dragState) {
+              dragState.isDragging = true;
+              pill.classList.add('dragging');
+
+              // Create ghost
+              const ghost = document.createElement('div');
+              ghost.className = 'drag-ghost';
+              const alloc = allocations.find(a => a.key === dragState.key);
+              if (alloc) {
+                const color = alloc.type === 'project' ? getProjectColor(alloc.label) : (alloc.type === 'service' ? '#f97316' : (alloc.type === 'admin' ? '#94a3b8' : '#cbd5e1'));
+                ghost.style.background = (alloc.type === 'project' || alloc.type === 'service') ? 'rgba(255,255,255,0.95)' : (alloc.type === 'admin' ? '#e2e8f0' : '#f1f5f9');
+                ghost.style.border = (alloc.type === 'project' || alloc.type === 'service') ? `2px solid ${color}` : 'none';
+                ghost.style.color = (alloc.type === 'project' || alloc.type === 'service') ? color : '#475569';
+                ghost.textContent = `${alloc.label} ${alloc.hours}h`;
+              }
+              ghost.style.left = (clientX - 60) + 'px';
+              ghost.style.top = (clientY - 16) + 'px';
+              document.body.appendChild(ghost);
+              dragState.ghost = ghost;
+            }
+          }, 300) // 300ms hold to start drag
+        };
+      }
+
+      function moveDrag(e) {
+        if (!dragState) return;
+        const isTouch = e.type === 'touchmove';
+        const clientX = isTouch ? e.touches[0].clientX : e.clientX;
+        const clientY = isTouch ? e.touches[0].clientY : e.clientY;
+
+        // If not yet dragging, check if moved too far (cancel hold → normal click)
+        if (!dragState.isDragging) {
+          const dist = Math.sqrt(Math.pow(clientX - dragState.startX, 2) + Math.pow(clientY - dragState.startY, 2));
+          if (dist > 10) {
+            clearTimeout(dragState.holdTimer);
+            dragState = null;
+          }
+          return;
+        }
+
+        if (isTouch) e.preventDefault();
+
+        // Move ghost
+        if (dragState.ghost) {
+          dragState.ghost.style.left = (clientX - 60) + 'px';
+          dragState.ghost.style.top = (clientY - 16) + 'px';
+        }
+
+        // Highlight target cell
+        document.querySelectorAll('.drag-over').forEach(c => c.classList.remove('drag-over'));
+        const target = document.elementFromPoint(clientX, clientY);
+        if (target) {
+          const cell = target.closest('.week-cell') || target.closest('.day-grid-cell');
+          if (cell) cell.classList.add('drag-over');
+        }
+      }
+
+      async function endDrag(e) {
+        if (!dragState) return;
+        clearTimeout(dragState.holdTimer);
+
+        const wasDragging = dragState.isDragging;
+        const sourceKey = dragState.key;
+        const sourcePill = dragState.pill;
+
+        // Clean up ghost and highlights
+        if (dragState.ghost) dragState.ghost.remove();
+        sourcePill.classList.remove('dragging');
+        document.querySelectorAll('.drag-over').forEach(c => c.classList.remove('drag-over'));
+
+        if (!wasDragging) {
+          dragState = null;
+          return; // Let the normal click handler fire
+        }
+
+        // Prevent the click event from also firing
+        justFinishedDrag = true;
+        setTimeout(() => { justFinishedDrag = false; }, 100);
+        e.preventDefault();
+        e.stopPropagation();
+
+        const isTouch = e.type === 'touchend';
+        const clientX = isTouch ? e.changedTouches[0].clientX : e.clientX;
+        const clientY = isTouch ? e.changedTouches[0].clientY : e.clientY;
+
+        const target = document.elementFromPoint(clientX, clientY);
+        const targetCell = target ? (target.closest('.week-cell') || target.closest('.day-grid-cell')) : null;
+
+        if (targetCell) {
+          const targetDate = targetCell.dataset.date;
+          const targetPerson = targetCell.dataset.person;
+          const sourceAlloc = allocations.find(a => a.key === sourceKey);
+
+          if (sourceAlloc && (targetDate !== sourceAlloc.date || targetPerson !== sourceAlloc.person)) {
+            // Create duplicate allocation on target day/person
+            const newAlloc = {
+              key: `${targetPerson}-${targetDate}-${sourceAlloc.startSlot}-${Date.now()}`,
+              date: targetDate,
+              person: targetPerson,
+              startSlot: sourceAlloc.startSlot,
+              hours: sourceAlloc.hours,
+              label: sourceAlloc.label,
+              type: sourceAlloc.type,
+              phase: sourceAlloc.phase,
+              note: sourceAlloc.note,
+              updatedAt: new Date().toISOString()
+            };
+
+            await saveAllocation(newAlloc);
+            showToast(`Duplicated "${sourceAlloc.label}" to ${targetDate}`, 'success');
+          }
+        }
+
+        dragState = null;
+      }
+
+      // Attach drag handlers to document (delegated)
+      document.addEventListener('mousedown', (e) => {
+        const pill = e.target.closest('.allocation-pill');
+        if (pill && (pill.closest('.week-cell') || pill.closest('.day-grid-cell'))) {
+          startDragWatch(e, pill);
+        }
+      });
+      document.addEventListener('mousemove', moveDrag);
+      document.addEventListener('mouseup', endDrag);
+
+      document.addEventListener('touchstart', (e) => {
+        const pill = e.target.closest('.allocation-pill');
+        if (pill && (pill.closest('.week-cell') || pill.closest('.day-grid-cell'))) {
+          startDragWatch(e, pill);
+        }
+      }, {passive: true});
+      document.addEventListener('touchmove', (e) => {
+        if (dragState && dragState.isDragging) {
+          moveDrag(e);
+        }
+      }, {passive: false});
+      document.addEventListener('touchend', endDrag);
+
+      // Cell clicks (with drag guard)
+      document.addEventListener('click', (e) => {
+        // If we just finished a drag, ignore the click
+        if (justFinishedDrag || (dragState && dragState.isDragging)) return;
+
+        const cell = e.target.closest('.week-cell, .day-timeline, .day-grid-cell, .summary-cell');
+        if (cell) {
+          const person = cell.dataset.person;
+          const date = cell.dataset.date;
+
+          // Calculate start slot from click position within the cell
+          let slot = parseInt(cell.dataset.slot) || 0;
+          if (cell.classList.contains('week-cell')) {
+            const rect = cell.getBoundingClientRect();
+            const xPct = (e.clientX - rect.left) / rect.width;
+            slot = Math.max(0, Math.min(Math.floor(xPct * 10), 4)); // 0=6am, 4=10am
+          }
+
+          const pill = e.target.closest('.allocation-pill');
+          if (pill) {
+            openModal(person, date, slot, pill.dataset.key);
+          } else {
+            openModal(person, date, slot);
+          }
+        }
+      });
+    });
+  </script>
+</body></html>
