@@ -5,7 +5,7 @@
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
-const GOOGLE_CLIENT_ID = "__GOOGLE_CLIENT_ID__";
+const GOOGLE_CLIENT_ID = "121882726405-n69mueebluqors4u98io0ohs682p83mn.apps.googleusercontent.com";
 const DOMAIN = "spokebi.com.au";
 const APP_URL = "https://michael-sbi.github.io/sbi-scheduler/";
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
