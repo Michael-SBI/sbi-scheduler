@@ -2105,14 +2105,14 @@
     // Supabase config (allocations storage)
     // People sign in with their Spoke Google account. The sched-signin function checks the Google
     // token and starts a 30-day session; every lab_* function checks that session, and only the
-    // editors (Chadd and Cooper) can change anything. The publishable key alone can't read or change anything.
+    // editors (Chadd, Cooper and Gail) can change anything. The publishable key alone can't read or change anything.
     const SUPABASE_URL = "https://qocnejikjshiaxisutqg.supabase.co";
     const SUPABASE_KEY = "sb_publishable_cl5xZQRnumEqsJvYLX84FA_VLOq3ZvI";
     const SB_RPC = SUPABASE_URL + "/rest/v1/rpc/";
     const SIGNIN_URL = SUPABASE_URL + "/functions/v1/sched-signin";
     const GOOGLE_CLIENT_ID = "__GOOGLE_CLIENT_ID__";
     const SESSION_KEY = "sbi-scheduler-session";
-    const VIEW_ONLY_MSG = "View only. Chadd or Cooper can change the schedule.";
+    const VIEW_ONLY_MSG = "View only. Chadd, Cooper or Gail can change the schedule.";
     let SESSION = null;
     let ME = null;
     let CAN_EDIT = false;
